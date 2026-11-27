@@ -1,0 +1,807 @@
+<title>لمّة العائلة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Alexandria:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: a night-time game-show stage. One screen at a time fills the stage;
+   two team score pills sit in the top corners, the action buttons sit at the
+   bottom where the phone holder's thumbs are. Right-to-left throughout. */
+@property --spot{syntax:'<color>';inherits:true;initial-value:#E5383B}
+:root{
+  color-scheme:dark;
+  --night:#110E1E;                 /* stage ground */
+  --night-2:#1C1830;               /* raised surfaces */
+  --panel:rgba(32,26,56,.9);
+  --ink:#FFF4E0;                   /* warm white text */
+  --ink-dim:#BDB2D2;
+  --line:rgba(255,236,200,.17);
+  --red:#E5383B;                   /* sadu red: brand accent */
+  --red-deep:#A81E2A;
+  --sun:#FFB52E;                   /* team one */
+  --sea:#22C7C0;                   /* team two */
+  --ok:#3FD08A;
+  --no:#FF5D73;
+  --on-light:#22160C;
+  --spot:#E5383B;                  /* stage light, follows the scene */
+  --display:"Lalezar","Alexandria","Tahoma","Arial",sans-serif;
+  --body:"Alexandria","Segoe UI","Tahoma","Arial",sans-serif;
+}
+html{height:100%;overflow:hidden;box-sizing:border-box;font-size:clamp(15px,calc(8px + 1.9vmin),30px)}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  height:100%;background:var(--night);color:var(--ink);font-family:var(--body);font-size:1rem;line-height:1.5;
+  overflow:hidden;overscroll-behavior:none;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+#bg{
+  position:fixed;inset:0;transition:--spot .9s ease;
+  background:
+    radial-gradient(120% 85% at 50% -12%,color-mix(in srgb,var(--spot) 42%,transparent),transparent 62%),
+    radial-gradient(90% 60% at 50% 118%,color-mix(in srgb,var(--spot) 24%,transparent),transparent 66%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23FFE9B8' stroke-opacity='.075'%3E%3Crect x='28' y='28' width='40' height='40'/%3E%3Crect x='28' y='28' width='40' height='40' transform='rotate(45 48 48)'/%3E%3Cpath d='M0 48h20M76 48h20M48 0v20M48 76v20'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(#19132E,#0C0916);
+}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#app{position:relative;height:100%;display:flex;flex-direction:column;gap:.5rem;padding-block:10px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.25;text-wrap:balance}
+.eyebrow{font-size:.78rem;font-weight:700;color:var(--ink-dim);letter-spacing:.02em}
+
+/* sadu weave band: the zigzag stripe of Gulf textiles */
+.sadu{
+  height:.9rem;width:min(100%,16rem);border-radius:.2rem;--a:var(--red);--b:var(--ink);
+  background:
+    linear-gradient(135deg,var(--a) 25%,transparent 25%) -.45rem 0,
+    linear-gradient(225deg,var(--a) 25%,transparent 25%) -.45rem 0,
+    linear-gradient(315deg,var(--a) 25%,transparent 25%),
+    linear-gradient(45deg,var(--a) 25%,transparent 25%);
+  background-size:.9rem .9rem;background-color:var(--b);
+}
+
+/* ---------- buttons ---------- */
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn{
+  --c:var(--red);--t:var(--ink);
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  font-family:var(--display);font-size:1.25rem;line-height:1.3;color:var(--t);
+  padding:.55em 1.6em .5em;border-radius:1rem;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c));
+  box-shadow:0 .28em 0 color-mix(in srgb,var(--c) 58%,#000),0 .9em 1.8em -.6em color-mix(in srgb,var(--c) 70%,transparent);
+  transition:transform .08s ease,box-shadow .08s ease,filter .15s;
+}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(.2em);box-shadow:0 .08em 0 color-mix(in srgb,var(--c) 58%,#000)}
+.btn:disabled{opacity:.35;cursor:default;filter:saturate(.4)}
+.btn.xl{font-size:1.7rem;padding:.5em 2.2em .45em}
+.btn.ok{--c:var(--ok);--t:var(--on-light)}
+.btn.no{--c:var(--no);--t:var(--on-light)}
+.btn.t0{--c:var(--sun);--t:var(--on-light)}
+.btn.t1{--c:var(--sea);--t:var(--on-light)}
+.btn.ghost{--c:#3A3158;--t:var(--ink)}
+.btn.sm{font-size:1rem;padding:.45em 1.1em .4em;border-radius:.8rem}
+.link{font-weight:600;color:var(--ink-dim);text-decoration:underline;text-underline-offset:.3em;padding:.5em .6em}
+
+/* ---------- HUD ---------- */
+#hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.6rem;flex:none}
+.pill{
+  display:flex;align-items:center;gap:.6rem;min-width:0;padding:.25rem .9rem .2rem;border-radius:1rem;
+  background:var(--panel);border:2px solid var(--c);position:relative;justify-self:start;max-width:100%;
+}
+.pill.end{justify-self:end;flex-direction:row-reverse}
+.pill .tn{font-weight:700;font-size:.85rem;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill .ts{font-family:var(--display);font-size:1.9rem;line-height:1.15;min-width:1.4ch;text-align:center;font-variant-numeric:tabular-nums}
+.pill .ts.bump{animation:bump .5s cubic-bezier(.2,1.6,.4,1)}
+.pill .plus{direction:ltr;position:absolute;inset-inline-end:.6rem;top:100%;font-family:var(--display);font-size:1.5rem;color:var(--c);animation:plus 1.3s ease-out forwards;pointer-events:none}
+.pill.end .plus{inset-inline-end:auto;inset-inline-start:.6rem}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.7);color:var(--c)}100%{transform:scale(1)}}
+@keyframes plus{0%{opacity:0;transform:translateY(-.4rem) scale(.6)}20%{opacity:1;transform:translateY(.1rem) scale(1.15)}100%{opacity:0;transform:translateY(1.6rem)}}
+#hudMid{display:flex;align-items:center;gap:.5rem;min-width:0}
+#hudLabel{font-weight:700;font-size:.78rem;line-height:1.3;color:var(--ink-dim);text-align:center;text-wrap:balance;min-width:0}
+#menuBtn{width:2.4rem;height:2.4rem;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+#menuBtn svg{width:.9rem;height:.9rem}
+
+/* ---------- stage & scenes ---------- */
+#stage{flex:1;min-height:0;position:relative}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:.9rem;text-align:center;overflow:auto;touch-action:pan-y;animation:in .5s cubic-bezier(.2,.9,.25,1) both}
+@keyframes in{from{opacity:0;transform:translateY(1.4rem) scale(.96)}to{opacity:1;transform:none}}
+.card{width:min(100%,36rem);background:var(--panel);border:1px solid var(--line);border-radius:1.6rem;padding:1.4rem;display:flex;flex-direction:column;align-items:center;gap:.9rem;box-shadow:0 2rem 5rem -1.5rem rgba(0,0,0,.75)}
+.who{font-family:var(--display);font-size:clamp(2rem,9vmin,4rem);line-height:1.2;color:var(--c,var(--ink));text-shadow:0 0 2rem color-mix(in srgb,var(--c,#fff) 50%,transparent);overflow-wrap:anywhere}
+.lead{font-size:1.15rem;font-weight:600;max-width:30ch;text-wrap:balance}
+.note{color:var(--ink-dim);font-size:.92rem;font-weight:500;max-width:36ch;text-wrap:balance}
+.tag{display:inline-block;font-weight:700;font-size:.82rem;padding:.25em .9em;border-radius:999px;background:color-mix(in srgb,var(--c,var(--red)) 22%,transparent);color:var(--c,var(--ink));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,var(--red)) 60%,transparent)}
+.gold{--c:#FFD76A}
+.ttl{font-size:2.1rem}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;align-items:center}
+
+/* title */
+.logo{font-family:var(--display);font-size:min(34vw,44vh);line-height:1.1;color:var(--ink);text-shadow:0 .06em 0 var(--red),0 .12em 0 var(--red-deep),0 0 4rem rgba(229,56,59,.55);animation:logo 1s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes logo{from{opacity:0;transform:scale(.6) rotate(4deg)}to{opacity:1;transform:none}}
+@media (orientation:landscape){.only-port{display:none}}
+
+/* setup */
+.setup{width:min(100%,46rem);max-height:100%;display:flex;flex-direction:column;gap:.8rem;background:var(--panel);border:1px solid var(--line);border-radius:1.6rem;padding:1.2rem;overflow:auto;touch-action:pan-y;text-align:start}
+.setup h2{font-size:1.6rem}
+.setup .colA,.setup .colB{display:flex;flex-direction:column;gap:.7rem}
+#addForm{display:flex;gap:.5rem}
+#nameIn{flex:1;min-width:0;font:inherit;font-weight:600;color:var(--ink);background:rgba(255,236,200,.07);border:1px solid var(--line);border-radius:.9rem;padding:.6rem .9rem;-webkit-user-select:text;user-select:text}
+#nameIn::placeholder{color:var(--ink-dim);opacity:.8}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.tcol{border-radius:1rem;padding:.7rem;background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);display:flex;flex-direction:column;gap:.5rem;min-height:6.2rem}
+.tcol h3{font-size:1.15rem;color:var(--c);display:flex;justify-content:space-between;align-items:baseline}
+.tcol h3 small{font-family:var(--body);font-size:.75rem;font-weight:600;color:var(--ink-dim)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{display:inline-flex;align-items:center;border-radius:999px;background:color-mix(in srgb,var(--c) 26%,#1C1830);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent);font-weight:700;font-size:.95rem;overflow:hidden}
+.chip .mv{padding:.35em .2em .35em .9em;overflow-wrap:anywhere}
+.chip .rm{padding:.35em .7em .35em .6em;color:var(--ink-dim);font-size:1.05rem;line-height:1}
+.empty{color:var(--ink-dim);font-size:.85rem}
+.seg{display:inline-flex;padding:.2rem;border-radius:999px;background:rgba(255,236,200,.07);box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{font-weight:700;font-size:.85rem;padding:.45em 1em;border-radius:999px;color:var(--ink-dim)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-light)}
+.between{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;align-items:center}
+
+/* wheel */
+.wheelwrap{position:relative;width:min(64vh,82vw);aspect-ratio:1;max-width:100%;flex:none}
+.wheelwrap canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 .5rem #2A2145,0 0 0 .62rem var(--ink),0 1.5rem 4rem -1rem #000}
+.wheelwrap .pin{position:absolute;top:-.9rem;left:50%;width:2.2rem;height:2.6rem;transform:translateX(-50%);background:var(--ink);clip-path:polygon(50% 100%,0 0,100% 0);filter:drop-shadow(0 .2rem .3rem rgba(0,0,0,.6));z-index:2}
+.wheelscene{flex-direction:row;flex-wrap:wrap;gap:1.4rem 2.4rem}
+.wheelside{display:flex;flex-direction:column;align-items:center;gap:.8rem}
+
+/* round intro */
+.intro h2{font-size:clamp(2.6rem,13vmin,6rem);color:var(--c);text-shadow:0 .05em 0 color-mix(in srgb,var(--c) 45%,#000),0 0 3rem color-mix(in srgb,var(--c) 55%,transparent)}
+.steps{display:flex;flex-direction:column;gap:.35rem;font-weight:600;font-size:1.05rem;max-width:34ch;text-wrap:balance}
+
+/* play layouts */
+.play{position:absolute;inset:0;isolation:isolate;display:grid;grid-template:"t w n" minmax(0,1fr) "a a a" auto / auto minmax(0,1fr) auto;gap:.6rem 1rem;align-items:center;justify-items:center;animation:in .4s ease both}
+.play .t{grid-area:t}.play .n{grid-area:n}.play .w{grid-area:w;width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;overflow:hidden}
+.play .a{grid-area:a;display:flex;gap:.8rem;justify-content:center;align-items:center;width:100%;flex-wrap:wrap}
+@media (orientation:portrait){
+  .play{grid-template:"t n" auto "w w" minmax(0,1fr) "a a" auto / 1fr 1fr}
+  .play .a .btn{flex:1 1 100%}
+  .wheelscene{flex-direction:column}
+  .bombplay{grid-template:"t" auto "w" minmax(0,1fr) / minmax(0,1fr)}
+  .bomb{width:min(30vh,62vw)}
+  #hud{grid-template-columns:auto minmax(0,1fr) auto}
+  #hudMid{justify-content:center}
+  #hudLabel .rn{display:none}
+  .pill,.pill.end{flex-direction:column-reverse;gap:0;padding:.15rem .7rem}
+  .pill .ts{font-size:1.6rem}
+}
+.ring{position:relative;width:5.4rem;height:5.4rem;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bgc{stroke:rgba(255,236,200,.14)}
+.ring .fgc{stroke:var(--c,var(--ink));stroke-linecap:round;stroke-dasharray:276.5}
+.ring b{font-family:var(--display);font-weight:400;font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
+.ring.hot .fgc{stroke:var(--no)}.ring.hot b{color:var(--no)}
+.counter{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.counter b{font-family:var(--display);font-weight:400;font-size:3rem;color:var(--ok);font-variant-numeric:tabular-nums}
+.counter span{font-size:.8rem;font-weight:700;color:var(--ink-dim)}
+.word{font-family:var(--display);line-height:1.3;max-width:100%;text-wrap:balance;text-shadow:0 .05em 0 rgba(0,0,0,.45),0 0 3rem color-mix(in srgb,var(--spot) 60%,transparent)}
+.word.pop{animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.flash{animation:flash .45s ease}
+@keyframes flash{0%{background:color-mix(in srgb,var(--ok) 45%,transparent)}100%{background:transparent}}
+
+/* bomb */
+.bombplay{grid-template:"w t" minmax(0,1fr) / minmax(0,1fr) auto}
+.bomb{width:min(48vh,36vw);aspect-ratio:1;position:relative;flex:none;animation:tickpulse var(--beat,.6s) ease-in-out infinite}
+.bomb svg{width:100%;height:100%;overflow:visible}
+.bomb .spark{transform-origin:78% 14%;animation:spark .18s steps(2) infinite}
+@keyframes tickpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07) rotate(-2deg)}}
+@keyframes spark{from{transform:scale(1) rotate(0)}to{transform:scale(1.35) rotate(40deg)}}
+.heat{position:absolute;z-index:-1;inset:0;background:radial-gradient(farthest-side,rgba(255,60,50,.6),transparent);opacity:var(--heat,0);pointer-events:none}
+.shake{animation:shake .6s linear}
+@keyframes shake{0%,100%{transform:none}10%{transform:translate(-14px,8px)}25%{transform:translate(12px,-10px)}40%{transform:translate(-10px,-6px)}55%{transform:translate(9px,7px)}70%{transform:translate(-6px,4px)}85%{transform:translate(4px,-3px)}}
+.boomtxt{font-family:var(--display);font-size:min(30vw,46vh);line-height:1.1;color:#FFD76A;text-shadow:0 .05em 0 var(--red),0 0 4rem #FF6A3D;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+
+/* names grid */
+.names{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:center;max-width:46rem}
+.names .btn{font-size:1.2rem}
+
+/* countdown overlay */
+#count{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,7,20,.78);z-index:20}
+#count b{font-family:var(--display);font-weight:400;font-size:min(60vw,70vh);line-height:1;color:var(--ink);text-shadow:0 .04em 0 var(--red),0 0 5rem var(--red)}
+#count b.go{font-size:min(26vw,44vh);color:#FFD76A}
+#count b.tickin{animation:cnt .9s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes cnt{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.7)}}
+
+/* scoreboard + final */
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;width:min(100%,40rem)}
+.tpanel{border-radius:1.5rem;padding:1rem .8rem;background:color-mix(in srgb,var(--c) 14%,#171228);border:2px solid color-mix(in srgb,var(--c) 55%,transparent);display:flex;flex-direction:column;align-items:center;gap:.1rem;transition:transform .5s cubic-bezier(.2,1.4,.4,1),box-shadow .5s}
+.tpanel.lead{transform:scale(1.06);border-color:var(--c);box-shadow:0 0 3rem -.6rem var(--c)}
+.tpanel h3{color:var(--c);font-size:1.4rem}
+.tpanel b{font-family:var(--display);font-weight:400;font-size:clamp(3rem,18vmin,7rem);line-height:1.1;font-variant-numeric:tabular-nums}
+.tpanel small{color:var(--ink-dim);font-weight:600;font-size:.8rem;overflow-wrap:anywhere}
+.medals{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.5rem;width:min(100%,46rem)}
+.medal{padding:.55rem .8rem;border-radius:1rem;background:var(--panel);border:1px solid var(--line);text-align:start;animation:in .5s both}
+.medal b{display:block;font-family:var(--display);font-weight:400;color:#FFD76A;font-size:1.05rem;line-height:1.35}
+.medal span{font-weight:700;overflow-wrap:anywhere}
+.final{display:flex;flex-direction:column;align-items:center;gap:.9rem;width:100%}
+.fa,.fb{display:flex;flex-direction:column;align-items:center;gap:.6rem;width:100%;min-width:0}
+.medalbig{font-family:var(--display);font-size:clamp(1.8rem,8vmin,3.6rem);line-height:1.3;color:#FFD76A;text-shadow:0 0 2.5rem rgba(255,200,80,.6);animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+
+/* menu */
+#menu{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,7,20,.8);z-index:30;padding:16px}
+#menu .card{width:min(100%,22rem)}
+#menu .btn{width:100%}
+
+@media (orientation:landscape) and (max-height:520px){
+  .scene{gap:.28rem}
+  .card{padding:1rem 1.3rem;gap:.6rem}
+  .intro h2{font-size:clamp(2rem,13vh,4.4rem);line-height:1.15}
+  .intro{gap:.3rem !important}
+  .steps{font-size:.95rem;gap:.15rem}
+  .note{font-size:.85rem;line-height:1.4}
+  .who{line-height:1.1}
+  .tpanel{padding:.5rem .8rem}
+  .tpanel b{font-size:clamp(2.6rem,22vh,6rem)}
+  .who{font-size:clamp(1.6rem,11vh,3rem)}
+  .btn.xl{font-size:1.35rem;padding:.4em 2em .35em}
+  .lead{font-size:1.05rem}
+  .ttl{font-size:1.6rem;line-height:1.15}
+  .final{flex-direction:row;gap:1.4rem}
+  .fa,.fb{flex:1}
+  .final .tpanel b{font-size:clamp(2.2rem,15vh,4rem)}
+  .final .tpanel.lead{transform:none}
+  .medals{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
+  .setup{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:1.2rem;overflow:hidden}
+  .setup .colA{gap:.6rem;min-height:0;overflow:auto;touch-action:pan-y;padding:.15rem}
+  .setup .colB{justify-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene,.play,.logo,.word.pop,.medal,.medalbig{animation-duration:.01s}
+  .bomb,.shake{animation:none}
+}
+</style>
+
+<div id="bg"></div>
+<div id="app" dir="rtl" lang="ar">
+  <header id="hud" hidden>
+    <div class="pill" id="pill0" style="--c:var(--sun)"><span class="ts" id="sc0">0</span><span class="tn" id="tn0"></span></div>
+    <div id="hudMid">
+      <span id="hudLabel"></span>
+      <button id="menuBtn" aria-label="القائمة"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1" width="3" height="10" rx="1" fill="currentColor"/><rect x="7.5" y="1" width="3" height="10" rx="1" fill="currentColor"/></svg></button>
+    </div>
+    <div class="pill end" id="pill1" style="--c:var(--sea)"><span class="ts" id="sc1">0</span><span class="tn" id="tn1"></span></div>
+  </header>
+  <main id="stage"></main>
+</div>
+<div id="count" hidden dir="rtl"><b></b></div>
+<section id="menu" hidden dir="rtl" lang="ar">
+  <div class="card">
+    <h2>استراحة</h2>
+    <button class="btn" id="mResume">نكمل اللعب</button>
+    <button class="btn ghost sm" id="mSound">الصوت: يعمل</button>
+    <button class="btn ghost sm" id="mFull" hidden>ملء الشاشة</button>
+    <button class="btn ghost sm" id="mRestart">إعادة السهرة من البداية</button>
+    <button class="btn ghost sm" id="mQuit">الخروج إلى البداية</button>
+  </div>
+</section>
+<canvas id="fx"></canvas>
+
+<script>
+(() => {
+'use strict';
+document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl';
+
+/* ================= content ================= */
+const TEAMS = [{ name: 'فريق الشمس', cls: 't0', color: '#FFB52E' }, { name: 'فريق البحر', cls: 't1', color: '#22C7C0' }];
+const ROUNDS = {
+  guess: { name: 'ظهرك للتلفزيون', color: '#FF5A5F', steps: ['لاعب واحد يدير ظهره للتلفزيون.', 'فريقه يصف له الكلمة دون أن ينطقها.', 'كل كلمة صحيحة بنقطة · 60 ثانية لكل فريق.'] },
+  act:   { name: 'ظهرك للتلفزيون', sub: 'هذه المرة: تمثيل صامت بلا كلام', color: '#FF5A5F', steps: ['لاعب واحد يدير ظهره للتلفزيون.', 'فريقه يمثّل له الكلمة دون أي صوت.', 'كل كلمة صحيحة بنقطة · 60 ثانية لكل فريق.'] },
+  bomb:  { name: 'القنبلة',        color: '#FF8A3D', steps: ['الكل يلعب: مرّروا الجوال من يد إلى يد بين الفريقين.', 'قل كلمة من الفئة ثم مرّر الجوال بسرعة.', 'مَن تنفجر في يده يمنح الفريق الآخر نقطتين.'] },
+  bring: { name: 'هاتوا!',         color: '#3FD08A', steps: ['يظهر شيء على الشاشة.', 'أول فريق يحضره ويضغط زرّه يكسب نقطتين.', 'على مهلكم: بلا تدافع ولا ركض خطِر.'] },
+  heart: { name: 'قلب واحد',       color: '#FF6FA3', steps: ['لاعبان من الفريق نفسه.', 'عند انتهاء العدّ يقولان كلمة معًا دون اتفاق.', 'إن تطابقت الكلمتان كسب فريقهما نقطتين.'] },
+  point: { name: 'أشّر!',          color: '#9C8CFF', steps: ['سؤال عن العائلة يظهر على الشاشة.', 'عند انتهاء العدّ يؤشّر الجميع على شخص واحد.', 'صاحب أكثر الأصابع ينال وسامًا. جولة ضحك بلا نقاط.'] }
+};
+const WHEEL = ['guess', 'bomb', 'bring', 'heart', 'point'];
+const DECKS = {
+  say: ['طائرة','مظلة','ثلاجة','نظارة','مفتاح','ساعة','مرآة','وسادة','سجادة','مكنسة','مروحة','مكيّف','تلفزيون','شاحن','سماعة','كاميرا','مصباح','شمعة','فانوس','دلّة','فنجان','إبريق','ملعقة','سكين','صحن','فرن','غسالة','مكواة','صابون','منشفة','فرشاة أسنان','مشط','عطر','بخور','خاتم','حقيبة','محفظة','حذاء','جورب','قبعة','عباءة','معطف','كرة','دراجة','قطار','سفينة','صاروخ','إشارة مرور','جسر','برج','مسجد','مدرسة','مستشفى','مطار','سوق','مطعم','ملعب','حديقة','مزرعة','خيمة','صحراء','بحر','جبل','شلال','جزيرة','قمر','نجمة','غيمة','مطر','قوس قزح','برق','ثلج','نخلة','وردة','تمر','عسل','خبز','أرز','بيض','حليب','جبن','زيتون','برتقال','موز','بطيخ','رمان','ليمون','بصل','ثوم','شوكولاتة','آيسكريم','كنافة','فلافل','شاورما','قهوة','شاي','جمل','حصان','صقر','أسد','فيل','زرافة','قرد','أرنب','سلحفاة','تمساح','دلفين','قرش','أخطبوط','نحلة','فراشة','عنكبوت','ديك','بطة','بومة','ببغاء','طبيب','معلّم','طيّار','شرطي','خبّاز','حلّاق','نجّار','صيّاد سمك','رسّام','مصوّر','عيد ميلاد','عرس','رحلة','امتحان','خريطة','كتاب','مقص','ممحاة','مسطرة','سبّورة','علم','جواز سفر','تذكرة','هدية','بالون','ألعاب نارية','طبل','عود','ميكروفون','روبوت','كنز','قلعة','تاج','سيف','مصعد','سلّم','بئر','مظلّة شمسية','أرجوحة','بطانية','مخدّة','مفكّ','مطرقة','ميزان','بوصلة','منظار','مغناطيس'],
+  act: ['السباحة','كيّ الملابس','صيد السمك','قيادة السيارة','ركوب الخيل','تنظيف الأسنان','الطبخ','شرب القهوة','التقاط سيلفي','لعب كرة القدم','حارس مرمى','رفع الأثقال','الملاكمة','العزف على العود','قرع الطبل','قراءة كتاب','النوم','الاستيقاظ من النوم','غسل الصحون','كنس البيت','تسلّق الجبل','ركوب الدراجة','التزلج على الجليد','الرسم','الخياطة','حلاقة الشعر','طبيب أسنان','شرطي مرور','مصوّر','نادل في مطعم','مذيع أخبار','رائد فضاء','مهرّج','ساحر','روبوت','قرد','دجاجة','قطة','فيل','أرنب','بطريق','ثعبان','ضفدع','أسد','جمل','سلحفاة','عصفور','طفل يبكي','شخص يشعر بالبرد','شخص أكل فلفلًا حارًا','المشي على الحبل','لعب التنس','كرة السلة','البولينج','شدّ الحبل','تقشير موزة وأكلها','فتح هدية','نفخ بالون','مكالمة هاتفية','البحث عن المفاتيح','الهروب من نحلة','ركوب الأفعوانية','صبّ الشاي','عجن الخبز','قطف الثمار','حمل طفل رضيع','مشاهدة فيلم مخيف','الوقوف في طابور طويل','التسوّق','ركوب الجمل','التجديف في قارب','طيّ الملابس','ريّ الزرع','تعليق لوحة على الجدار','تصوير فيديو','المشي تحت المطر'],
+  bomb: ['حيوانات','أشياء في المطبخ','دول عربية','فواكه','أشياء لونها أبيض','أسماء تبدأ بحرف الميم','أنواع السيارات','أكلات شعبية','أشياء في الحقيبة المدرسية','مهن','أشياء نجدها في البحر','رياضات وألعاب','أسماء بنات','أسماء أولاد','مدن','ألوان','أشياء في السيارة','خضروات','حلويات','أشياء دائرية','أقارب (خال، عمّة...)','طيور','أجهزة كهربائية','أشياء نلبسها','مشروبات','أشياء في غرفة النوم','أشياء تطير','حشرات','أشياء باردة','تطبيقات الجوال','شخصيات كرتونية','أعضاء جسم الإنسان','أشياء نأخذها في السفر','أشياء في السوبرماركت','أشياء لونها أحمر','كلمات تبدأ بحرف الباء','أشياء في الصحراء','أشياء في المدرسة','أشياء نراها في السماء','أشياء لها عجلات'],
+  bring: ['شيء لونه أحمر','ملعقة','جورب','شيء يبدأ بحرف الميم','وسادة','شيء ناعم الملمس','كتاب','شيء دائري','مفتاح','حذاء','قلم','شيء له رائحة جميلة','كوب','لعبة','شيء أصغر من الإصبع','منديل','شيء مصنوع من الخشب','جهاز تحكّم (ريموت)','نظارة','شيء عليه كتابة بالإنجليزية','فاكهة أو خضار','شاحن جوال','شيء يلمع','شيء يُلبس على الرأس','ساعة','شيء لونه أخضر','عملة معدنية','شيء يصدر صوتًا','مشط أو فرشاة شعر','شيء مربّع الشكل','قارورة ماء','شيء لونه أصفر','شيء أطول من الذراع','ورقة بيضاء','شيء فيه سحّاب','شيء لونه أزرق','شيء يبدأ بحرف السين','منشفة','شيء مصنوع من الزجاج','شيء خفيف جدًا','حقيبة','شيء فيه أرقام','شيء يبدأ بحرف الكاف','بطانية'],
+  heart: ['فاكهة صيفية','لون من ألوان قوس قزح','حيوان في حديقة الحيوان','شيء نشربه في الصباح','عاصمة عربية','حلوى رمضانية','شيء نأخذه إلى البحر','رياضة تُلعب بالكرة','نكهة آيسكريم','يوم من أيام الأسبوع','شهر من شهور السنة','شيء في المطبخ','وجبة فطور','حيوان أليف','شيء لونه أصفر','وسيلة مواصلات','طائر','خضار لونه أخضر','شيء في الحقيبة المدرسية','مشروب بارد','أكلة بالأرز','شيء نلبسه في الشتاء','حيوان يعيش في البحر','مادة دراسية','شيء نراه في السماء','رقم من 1 إلى 10','شيء دائري','فصل من فصول السنة','حشرة','غرفة في البيت','نوع من المكسّرات','شيء لونه أحمر','لعبة نلعبها في البيت','تطبيق في الجوال','شيء نجده في الصحراء','نوع من العصير','شيء في غرفة النوم','حيوان سريع','شيء حلو المذاق','دولة عربية','نوع من الخبز','شيء نستخدمه كل يوم'],
+  point: [
+    ['مَن ينام أول واحد في السهرة؟','وسام النوم المبكر'],['مَن صاحب أعلى ضحكة؟','وسام الضحكة الرنّانة'],['مَن يتأخر دائمًا عند الخروج من البيت؟','وسام «دقيقة وأجهز»'],['مَن ينسى أين وضع جواله؟','وسام الجوال الضائع'],['مَن يأكل آخر قطعة دائمًا؟','وسام القطعة الأخيرة'],['مَن لا يتحمّل الخسارة في اللعب؟','وسام الروح الرياضية... تقريبًا'],['مَن يصحو قبل الجميع؟','وسام العصفور المبكر'],['مَن يحكي أطول القصص؟','وسام الحكواتي'],['مَن يلتقط أكثر الصور؟','وسام المصوّر الرسمي'],['مَن يطلب الأكل من المطاعم أكثر؟','وسام التوصيل السريع'],['مَن يبكي عند مشاهدة الأفلام؟','وسام القلب الرقيق'],['مَن يخاف من الحشرات أكثر؟','وسام الهروب السريع'],['مَن يحب الأكل الحار أكثر؟','وسام الفلفل الحار'],['مَن يقضي أطول وقت على الجوال؟','وسام الشاشة المضيئة'],['مَن يغنّي في كل مكان؟','وسام البلبل'],['مَن الأكثر ترتيبًا ونظامًا؟','وسام الترتيب'],['مَن يضيّع الطريق حتى مع الخريطة؟','وسام المستكشف التائه'],['مَن يعرف أخبار الجميع؟','وسام وكالة الأنباء'],['مَن يشرب أكثر قهوة أو شاي؟','وسام الدلّة الذهبية'],['مَن ينسى الأسماء بسرعة؟','وسام «ذكّرني باسمك»'],['مَن الأكثر حماسًا في الألعاب؟','وسام الحماس'],['مَن يشتري أشياء لا يحتاجها؟','وسام التسوّق'],['مَن يستطيع أن ينام في أي مكان؟','وسام النوم في كل مكان'],['مَن يطبخ ألذّ أكل؟','وسام الملعقة الذهبية'],['مَن يحفظ الطرق والأماكن أفضل؟','وسام البوصلة'],['مَن يضحك على نكتته قبل أن يكملها؟','وسام النكتة'],['مَن يقول «خمس دقائق» ويأخذ ساعة؟','وسام الخمس دقائق'],['مَن الأكثر كرمًا مع الضيوف؟','وسام حاتم الطائي'],['مَن يحب السفر أكثر؟','وسام الحقيبة الجاهزة'],['مَن يجيد المفاصلة في الأسواق؟','وسام المفاصلة'],['مَن يردّ على الرسائل بعد يومين؟','وسام «رأيت رسالتك الآن»'],['مَن أول واحد يجوع؟','وسام «متى الأكل؟»'],['مَن يتذكر كل المواعيد والمناسبات؟','وسام الذاكرة الحديدية'],['مَن يتحمّس للتنظيف فجأة؟','وسام المكنسة الذهبية']
+  ]
+};
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rand = (a, b) => a + Math.random() * (b - a);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stageEl = $('#stage'), hudEl = $('#hud'), bgEl = $('#bg'), countEl = $('#count'), menuEl = $('#menu');
+
+let store = { players: [], length: 'full', muted: false, decks: {} };
+try { const s = JSON.parse(localStorage.getItem('lamma.v1') || 'null'); if (s && Array.isArray(s.players)) store = Object.assign(store, s); } catch (e) {}
+const save = () => { try { localStorage.setItem('lamma.v1', JSON.stringify(store)); } catch (e) {} };
+function draw(key) {
+  const list = DECKS[key]; let d = store.decks[key];
+  if (!Array.isArray(d) || !d.length || d.some(i => !(i >= 0 && i < list.length))) d = shuffle(list.map((_, i) => i));
+  const i = d.pop(); store.decks[key] = d; save(); return list[i];
+}
+
+/* ================= audio ================= */
+const Sfx = (() => {
+  let ac = null, master, wetIn, nbuf, muted = !!store.muted;
+  const HIJAZ = [293.66, 311.13, 369.99, 392, 440, 466.16, 523.25, 587.33];   // maqam hijaz on D
+  function init() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { ac = new AC(); } catch (e) { ac = null; return; }
+    master = ac.createGain(); master.gain.value = muted ? 0 : .9;
+    const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+    const len = Math.floor(ac.sampleRate * 1.8), ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    const verb = ac.createConvolver(); verb.buffer = ir; wetIn = ac.createGain(); wetIn.gain.value = .4; wetIn.connect(verb); verb.connect(master);
+    nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const nd = nbuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  }
+  function out(node, rev) { node.connect(master); if (rev) { const s = ac.createGain(); s.gain.value = rev; node.connect(s); s.connect(wetIn); } }
+  function tone(f, o) {
+    if (!ac || muted) return; o = o || {};
+    const t = ac.currentTime + (o.when || 0), a = o.a || .005, d = o.d || .25, v = o.v || .2;
+    const os = ac.createOscillator(), gn = ac.createGain(); os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t);
+    if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + a + d);
+    gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(v, t + a); gn.gain.exponentialRampToValueAtTime(.0001, t + a + d);
+    os.connect(gn); out(gn, o.rev); os.start(t); os.stop(t + a + d + .05);
+  }
+  function noise(o) {
+    if (!ac || muted) return;
+    const t = ac.currentTime + (o.when || 0), d = o.d || .3, v = o.v || .2;
+    const src = ac.createBufferSource(); src.buffer = nbuf; src.loop = true;
+    const fl = ac.createBiquadFilter(); fl.type = o.type || 'bandpass'; fl.Q.value = o.q || 1; fl.frequency.setValueAtTime(o.f0, t); fl.frequency.exponentialRampToValueAtTime(o.f1 || o.f0, t + d);
+    const gn = ac.createGain(); gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(v, t + .01); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
+    src.connect(fl); fl.connect(gn); out(gn, o.rev); src.start(t); src.stop(t + d + .05);
+  }
+  const pluck = (f, when, v) => { tone(f, { type: 'triangle', d: .5, v: v || .16, rev: .5, when }); tone(f * 2, { d: .2, v: (v || .16) * .3, rev: .4, when }); };
+  return {
+    init,
+    get muted() { return muted; },
+    setMuted(m) { muted = m; if (ac) master.gain.setTargetAtTime(m ? 0 : .9, ac.currentTime, .05); },
+    suspend(on) { if (!ac) return; try { on ? ac.suspend() : ac.resume(); } catch (e) {} },
+    ui() { tone(620, { type: 'triangle', d: .06, v: .07 }); },
+    ok() { tone(880, { d: .12, v: .18, rev: .4 }); tone(1318.5, { d: .3, v: .18, rev: .5, when: .08 }); },
+    skip() { tone(420, { to: 260, type: 'triangle', d: .16, v: .1 }); },
+    tick() { tone(1100, { d: .04, v: .1 }); },
+    hot(f) { tone(500 + f * 900, { type: 'square', d: .05, v: .07 + f * .06 }); },
+    beep(last) { last ? (tone(1046.5, { d: .5, v: .22, rev: .5 }), tone(1568, { d: .5, v: .12, rev: .5 })) : tone(523.25, { d: .18, v: .2, rev: .3 }); },
+    buzzer() { tone(160, { type: 'sawtooth', d: .7, v: .22 }); tone(120, { type: 'square', d: .7, v: .12 }); },
+    boom() { noise({ type: 'lowpass', f0: 3000, f1: 60, d: 1.3, v: .55, rev: .6 }); tone(110, { to: 28, d: 1.1, v: .6 }); tone(55, { to: 24, d: 1.4, v: .5 }); },
+    point() { pluck(HIJAZ[4], 0); pluck(HIJAZ[7], .09); },
+    wheel() { tone(1500, { type: 'triangle', d: .03, v: .09 }); noise({ type: 'highpass', f0: 4000, d: .02, v: .05 }); },
+    land() { [0, 2, 4, 7].forEach((n, k) => pluck(HIJAZ[n], k * .09, .2)); },
+    jingle() { [7, 6, 5, 4, 2, 1, 0, 4, 7].forEach((n, k) => pluck(HIJAZ[n], k * .13, .17)); },
+    medal() { [4, 5, 7].forEach((n, k) => pluck(HIJAZ[n] * 2, k * .1, .14)); noise({ type: 'highpass', f0: 6000, d: .5, v: .04, rev: .6 }); },
+    roll() { for (let k = 0; k < 14; k++) noise({ type: 'bandpass', f0: 220, q: 2, d: .05, v: .1 + k * .008, when: k * .06 }); },
+    fanfare() { [0, 2, 4, 7, 4, 7].forEach((n, k) => { pluck(HIJAZ[n] * (k > 3 ? 2 : 1), k * .14, .22); }); [0, 2, 4, 7].forEach(n => tone(HIJAZ[n], { type: 'triangle', d: 2.2, v: .09, rev: .8, when: .95 })); }
+  };
+})();
+
+/* ================= fx canvas ================= */
+const fx = $('#fx'), fg = fx.getContext('2d'); let FW = 1, FH = 1, fdpr = 1; const parts = [];
+function sizeFx() { const r = fx.getBoundingClientRect(); FW = Math.max(1, r.width); FH = Math.max(1, r.height); fdpr = Math.min(window.devicePixelRatio || 1, 2); fx.width = Math.round(FW * fdpr); fx.height = Math.round(FH * fdpr); }
+addEventListener('resize', sizeFx); sizeFx();
+function confetti(colors, n) {
+  if (reduceMotion) return;
+  for (let i = 0; i < (n || 160); i++) parts.push({ k: 0, x: rand(0, FW), y: rand(-FH * .7, -10), vx: rand(-50, 50), vy: rand(110, 300), rot: rand(0, 6.3), vr: rand(-7, 7), w: rand(6, 13), h: rand(9, 18), c: colors[i % colors.length], life: rand(4, 7) });
+}
+function burst(x, y, colors, n, pow) {
+  if (reduceMotion) return;
+  for (let i = 0; i < n; i++) { const a = rand(0, 6.283), s = rand(.2, 1) * pow; parts.push({ k: 1, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rand(3, 9), c: colors[i % colors.length], life: rand(.5, 1.4), max: 1.4 }); }
+}
+function drawFx(dt) {
+  if (!parts.length && !fx._dirty) return;
+  fg.setTransform(fdpr, 0, 0, fdpr, 0, 0); fg.clearRect(0, 0, FW, FH); fx._dirty = parts.length > 0;
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.life <= 0 || p.y > FH + 40) { parts.splice(i, 1); continue; }
+    if (p.k === 0) { p.vx += Math.sin(p.y * .02) * 22 * dt; p.rot += p.vr * dt; fg.save(); fg.translate(p.x, p.y); fg.rotate(p.rot); fg.globalAlpha = Math.min(1, p.life); fg.fillStyle = p.c; const hh = p.h * Math.cos(p.rot * 2); fg.fillRect(-p.w / 2, -hh / 2, p.w, hh); fg.restore(); }
+    else { p.vy += 500 * dt; p.vx *= .985; fg.globalAlpha = Math.min(1, p.life / .5); fg.fillStyle = p.c; fg.beginPath(); fg.arc(p.x, p.y, p.r * Math.min(1, p.life + .3), 0, 6.283); fg.fill(); }
+  }
+  fg.globalAlpha = 1;
+}
+
+/* ================= game clock & flow primitives ================= */
+class Cancel extends Error {}
+const DBG = { speed: 1 }; window.__lamma = { DBG, get S() { return S; } };
+let token = 0, paused = false, clockT = 0, lastNow = performance.now();
+const waits = [], frames = [], pend = new Set();
+function tickLoop(now) {
+  const real = Math.min(.1, (now - lastNow) / 1000); lastNow = now;
+  if (!paused) {
+    clockT += real * DBG.speed;
+    for (let i = waits.length - 1; i >= 0; i--) if (waits[i].at <= clockT) { const w = waits[i]; waits.splice(i, 1); w.res(); }
+    const fr = frames.splice(0); for (const f of fr) f.res();
+  }
+  drawFx(real);
+  requestAnimationFrame(tickLoop);
+}
+const wait = sec => new Promise((res, rej) => waits.push({ at: clockT + sec, res, rej }));
+const frame = () => new Promise((res, rej) => frames.push({ res, rej }));
+function cancelAll() {
+  token++; const c = new Cancel();
+  for (const w of waits.splice(0)) w.rej(c); for (const f of frames.splice(0)) f.rej(c); for (const r of [...pend]) r(c); pend.clear();
+  countEl.hidden = true;
+}
+function choose(root) {
+  return new Promise((res, rej) => {
+    const h = e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled || paused) return; root.removeEventListener('click', h); pend.delete(rej); Sfx.init(); Sfx.ui(); res(b.dataset.k); };
+    root.addEventListener('click', h); pend.add(rej);
+  });
+}
+function spot(c) { bgEl.style.setProperty('--spot', c || '#E5383B'); stageEl.style.setProperty('--spot', c || '#E5383B'); }
+function scene(html, color, cls) { spot(color); stageEl.innerHTML = `<div class="scene ${cls || ''}">${html}</div>`; return stageEl.firstElementChild; }
+function fit(el, box, max) {
+  let other = 0; for (const c of box.children) if (c !== el) other += c.offsetHeight + 6;
+  const bw = box.clientWidth - 8, bh = box.clientHeight - 8 - other; let fs = Math.min(max || 400, bh * .7, bw * .62);
+  el.style.fontSize = fs + 'px';
+  for (let i = 0; i < 28 && fs > 22 && (el.scrollWidth > bw || el.offsetHeight > bh); i++) { fs *= .92; el.style.fontSize = fs + 'px'; }
+}
+async function count321(goText) {
+  const b = countEl.firstElementChild; countEl.hidden = false;
+  for (const n of ['3', '2', '1']) { b.className = ''; void b.offsetWidth; b.textContent = n; b.className = 'tickin'; Sfx.beep(false); buzz(20); await wait(.85); }
+  b.className = ''; void b.offsetWidth; b.textContent = goText || 'يلّا!'; b.className = 'tickin go'; Sfx.beep(true); buzz(60); await wait(.75);
+  countEl.hidden = true;
+}
+const ringHTML = sec => `<div class="ring t"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="44"/><circle class="fgc" cx="50" cy="50" r="44"/></svg><b>${sec}</b></div>`;
+function setRing(root, left, total) {
+  const r = root.querySelector('.ring'); if (!r) return;
+  r.querySelector('.fgc').style.strokeDashoffset = 276.5 * (1 - Math.max(0, left) / total);
+  const s = Math.ceil(Math.max(0, left)), b = r.querySelector('b'); if (b.textContent !== String(s)) b.textContent = s;
+  r.classList.toggle('hot', left <= 10);
+}
+
+/* ================= game state ================= */
+let S = null;
+function newState() {
+  const members = [[], []]; store.players.forEach(p => members[p.team].push(p.name));
+  shuffle(members[0]); shuffle(members[1]);
+  const sc = shuffle(['bomb', 'bring', 'heart']); let rounds;
+  if (store.length === 'quick') rounds = shuffle(['guess', 'point', sc[0]]).concat(sc[1]);
+  else { let five; do { five = shuffle(['guess', 'bomb', 'bring', 'heart', 'point']); } while (five[4] === 'guess'); rounds = five.concat('act', shuffle(['bomb', 'bring', 'heart'])[0]); }
+  return { members, score: [0, 0], rounds, ri: 0, mult: 1, turn: Math.random() * 2 | 0, ptr: { g: [0, 0], j: [0, 0], h: [0, 0] }, guess: {}, bombs: {}, medals: [] };
+}
+const nextOf = (team, kind) => { const m = S.members[team]; return m[S.ptr[kind][team]++ % m.length]; };
+function paintHud(label) {
+  $('#tn0').textContent = TEAMS[0].name; $('#tn1').textContent = TEAMS[1].name; $('#sc0').textContent = S.score[0]; $('#sc1').textContent = S.score[1];
+  if (label != null) { const [a, b] = label.split(' · '); const L = $('#hudLabel'); L.textContent = a; if (b) { const sp = document.createElement('span'); sp.className = 'rn'; sp.textContent = ' · ' + b; L.appendChild(sp); } }
+}
+function addScore(team, pts) {
+  if (!pts) return; S.score[team] += pts; const sc = $('#sc' + team), pill = $('#pill' + team);
+  sc.textContent = S.score[team]; sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump');
+  const p = document.createElement('span'); p.className = 'plus'; p.textContent = '+' + pts; pill.appendChild(p); setTimeout(() => p.remove(), 1400);
+  Sfx.point(); buzz(25);
+  const r = pill.getBoundingClientRect(); burst(r.left + r.width / 2, r.bottom, [TEAMS[team].color, '#FFF4E0'], 18, 260);
+}
+const plural = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? n + ' ' + few : n + ' ' + many;
+const plus = n => `<span dir="ltr">+${n}</span>`;
+const teamTag = t => `<span class="tag" style="--c:${TEAMS[t].color}">${TEAMS[t].name}</span>`;
+
+/* ================= scenes ================= */
+function showTitle() {
+  cancelAll(); S = null; hudEl.hidden = true; menuEl.hidden = true; paused = false;
+  const root = scene(`
+    <div class="logo">لمّة</div>
+    <div class="sadu" aria-hidden="true"></div>
+    <p class="lead">لعبة السهرة التي يلعبها كل مَن في البيت معًا</p>
+    <button class="btn xl" id="goSetup">يلّا نلعب</button>
+    <p class="note">من 4 إلى 12 لاعبًا · فريقان · جوال واحد أمام الجميع</p>
+    <p class="note only-port">للعرض على التلفزيون: اقلب الجوال بالعرض</p>`, '#E5383B');
+  root.querySelector('#goSetup').addEventListener('click', () => { Sfx.init(); Sfx.jingle(); showSetup(); });
+}
+
+function showSetup() {
+  cancelAll(); S = null; hudEl.hidden = true;
+  const root = scene(`<div class="setup">
+    <div class="colA">
+      <h2>مَن يلعب الليلة؟</h2>
+      <form id="addForm" autocomplete="off"><input id="nameIn" type="text" maxlength="14" placeholder="اكتب اسمًا" aria-label="اسم اللاعب" enterkeyhint="done"><button class="btn sm" type="submit">أضف</button></form>
+      <div class="teams">
+        <div class="tcol" style="--c:var(--sun)"><h3>${TEAMS[0].name}<small id="cnt0"></small></h3><div class="chips" id="chips0"></div></div>
+        <div class="tcol" style="--c:var(--sea)"><h3>${TEAMS[1].name}<small id="cnt1"></small></h3><div class="chips" id="chips1"></div></div>
+      </div>
+      <p class="note" style="max-width:none;text-align:start" id="setupHint"></p>
+    </div>
+    <div class="colB">
+      <div class="between"><span style="font-weight:700">مدة السهرة</span>
+        <span class="seg" id="segLen"><button data-v="quick">سريعة</button><button data-v="full">كاملة</button></span></div>
+      <p class="note" style="max-width:none;text-align:start" id="lenNote"></p>
+      <div class="between"><button class="link" id="mix" type="button">توزيع عشوائي</button><button class="link" id="back" type="button">رجوع</button></div>
+      <button class="btn xl" id="start">ابدأ السهرة</button>
+    </div></div>`, '#E5383B');
+  const paint = () => {
+    for (const t of [0, 1]) {
+      const box = root.querySelector('#chips' + t); box.textContent = ''; let n = 0;
+      store.players.forEach((p, i) => {
+        if (p.team !== t) return; n++;
+        const c = document.createElement('span'); c.className = 'chip';
+        const mv = document.createElement('button'); mv.className = 'mv'; mv.type = 'button'; mv.textContent = p.name; mv.setAttribute('aria-label', 'انقل ' + p.name + ' إلى الفريق الآخر');
+        mv.addEventListener('click', () => { p.team = 1 - p.team; Sfx.ui(); save(); paint(); });
+        const rm = document.createElement('button'); rm.className = 'rm'; rm.type = 'button'; rm.textContent = '×'; rm.setAttribute('aria-label', 'احذف ' + p.name);
+        rm.addEventListener('click', () => { store.players.splice(i, 1); Sfx.ui(); save(); paint(); });
+        c.append(mv, rm); box.appendChild(c);
+      });
+      if (!n) { const e = document.createElement('span'); e.className = 'empty'; e.textContent = 'لا يوجد لاعبون بعد'; box.appendChild(e); }
+      root.querySelector('#cnt' + t).textContent = n ? 'العدد: ' + n : '';
+    }
+    const c0 = store.players.filter(p => p.team === 0).length, c1 = store.players.length - c0, ok = c0 >= 2 && c1 >= 2;
+    root.querySelector('#start').disabled = !ok;
+    root.querySelector('#setupHint').textContent = ok ? 'اضغط على الاسم لنقله إلى الفريق الآخر.' : 'أضف الأسماء: كل فريق يحتاج إلى لاعبَين على الأقل.';
+    for (const b of root.querySelectorAll('#segLen button')) b.setAttribute('aria-pressed', String(b.dataset.v === store.length));
+    root.querySelector('#lenNote').textContent = store.length === 'quick' ? '4 جولات، نحو 12 دقيقة.' : '7 جولات، نحو 20 دقيقة. الجولة الأخيرة ذهبية بنقاط مضاعفة.';
+    root.querySelector('#nameIn').disabled = store.players.length >= 12;
+  };
+  root.querySelector('#addForm').addEventListener('submit', e => {
+    e.preventDefault(); const inp = root.querySelector('#nameIn'), name = inp.value.trim().slice(0, 14);
+    if (!name || store.players.length >= 12) return;
+    const c0 = store.players.filter(p => p.team === 0).length; store.players.push({ name, team: c0 <= store.players.length - c0 ? 0 : 1 });
+    inp.value = ''; Sfx.init(); Sfx.ui(); save(); paint(); inp.focus();
+  });
+  for (const b of root.querySelectorAll('#segLen button')) b.addEventListener('click', () => { store.length = b.dataset.v; Sfx.ui(); save(); paint(); });
+  root.querySelector('#mix').addEventListener('click', () => { shuffle(store.players).forEach((p, i) => p.team = i % 2); Sfx.ui(); save(); paint(); });
+  root.querySelector('#back').addEventListener('click', showTitle);
+  root.querySelector('#start').addEventListener('click', () => { Sfx.init(); startGame(); });
+  paint();
+}
+
+function startGame() {
+  cancelAll(); S = newState(); hudEl.hidden = false; paintHud(''); paused = false; menuEl.hidden = true;
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
+  runGame().catch(e => { if (!(e instanceof Cancel)) throw e; });
+}
+async function runGame() {
+  const n = S.rounds.length;
+  for (S.ri = 0; S.ri < n; S.ri++) {
+    const type = S.rounds[S.ri], last = S.ri === n - 1; S.mult = last && type !== 'point' ? 2 : 1;
+    paintHud(`الجولة ${S.ri + 1} من ${n}`);
+    await wheelScene(type);
+    await introScene(type, last);
+    paintHud(`الجولة ${S.ri + 1} من ${n} · ${ROUNDS[type].name}`);
+    if (type === 'guess' || type === 'act') await roundGuess(type);
+    else if (type === 'bomb') await roundBomb();
+    else if (type === 'bring') await roundBring();
+    else if (type === 'heart') await roundHeart();
+    else await roundPoint();
+    if (!last && type !== 'point') await scoreScene();
+  }
+  await finalScene();
+}
+
+/* ---- wheel ---- */
+function paintWheel(cv) {
+  const s = cv.width, c = s / 2, x = cv.getContext('2d'), n = WHEEL.length, seg = Math.PI * 2 / n;
+  for (let i = 0; i < n; i++) {
+    const a0 = -Math.PI / 2 + i * seg, col = ROUNDS[WHEEL[i]].color;
+    x.beginPath(); x.moveTo(c, c); x.arc(c, c, c, a0, a0 + seg); x.closePath();
+    const g = x.createRadialGradient(c, c, c * .15, c, c, c); g.addColorStop(0, '#fff'); g.addColorStop(.22, col); g.addColorStop(1, col);
+    x.fillStyle = g; x.fill(); x.strokeStyle = 'rgba(20,12,36,.55)'; x.lineWidth = s * .008; x.stroke();
+    x.save(); x.translate(c, c); x.rotate(a0 + seg / 2); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+    x.fillStyle = '#22160C'; let fs = s * .074; const nm = ROUNDS[WHEEL[i]].name;
+    do { fs -= 2; x.font = `${fs}px Lalezar, Alexandria, Tahoma, sans-serif`; } while (x.measureText(nm).width > c * .6 && fs > 18);
+    x.translate(c * .58, 0); if (Math.cos(a0 + seg / 2) < 0) x.rotate(Math.PI); x.fillText(nm, 0, 0); x.restore();
+  }
+  x.beginPath(); x.arc(c, c, c * .13, 0, 6.283); x.fillStyle = '#FFF4E0'; x.fill(); x.beginPath(); x.arc(c, c, c * .07, 0, 6.283); x.fillStyle = '#E5383B'; x.fill();
+}
+async function wheelScene(type) {
+  const idx = WHEEL.indexOf(type === 'act' ? 'guess' : type);
+  const root = scene(`<div class="wheelwrap"><div class="pin"></div><canvas width="720" height="720" aria-hidden="true"></canvas></div>
+    <div class="wheelside"><span class="eyebrow">الجولة ${S.ri + 1} من ${S.rounds.length}</span><h2 class="ttl">ما الجولة القادمة؟</h2><button class="btn xl" data-k="spin">دوّر العجلة</button></div>`, '#E5383B', 'wheelscene');
+  const cv = root.querySelector('canvas'); paintWheel(cv);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cv.isConnected) { cv.getContext('2d').clearRect(0, 0, 720, 720); paintWheel(cv); } }).catch(() => {});
+  await choose(root); root.querySelector('[data-k]').disabled = true;
+  const seg = 360 / WHEEL.length, final = 360 * 5 + (360 - (idx * seg + seg / 2)) + rand(-seg * .32, seg * .32), dur = 4.4, t0 = clockT; let lastSeg = 0;
+  while (clockT - t0 < dur) {
+    const u = (clockT - t0) / dur, e = 1 - Math.pow(1 - u, 4), deg = final * e;
+    cv.style.transform = `rotate(${deg}deg)`; const sg = Math.floor(deg / seg); if (sg !== lastSeg) { lastSeg = sg; Sfx.wheel(); }
+    await frame();
+  }
+  cv.style.transform = `rotate(${final}deg)`; Sfx.land(); buzz(40); spot(ROUNDS[type].color);
+  const r = cv.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 10, [ROUNDS[type].color, '#FFF4E0'], 30, 380);
+  await wait(.9);
+}
+async function introScene(type, last) {
+  const R = ROUNDS[type];
+  const root = scene(`<div class="intro" style="--c:${R.color};display:flex;flex-direction:column;align-items:center;gap:.7rem">
+    ${last && type !== 'point' ? '<span class="tag gold">الجولة الذهبية · النقاط مضاعفة</span>' : ''}
+    <h2>${R.name}</h2>
+    ${R.sub ? `<span class="tag">${R.sub}</span>` : ''}
+    <div class="steps">${R.steps.map(s => `<span>${s}</span>`).join('')}</div>
+    <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">فهمنا، يلّا</button></div>`, R.color);
+  await choose(root);
+}
+
+/* ---- back to the TV: describe or act ---- */
+async function roundGuess(type) {
+  const R = ROUNDS[type], deck = type === 'act' ? 'act' : 'say', DUR = 60;
+  for (const team of [S.turn, 1 - S.turn]) {
+    const T = TEAMS[team], guesser = nextOf(team, 'g'), judge = nextOf(1 - team, 'j');
+    let root = scene(`<span class="eyebrow">دور ${T.name}</span>
+      <div class="who" style="--c:${T.color}">${esc(guesser)}</div>
+      <p class="lead">ظهرك للتلفزيون ووجهك لفريقك</p>
+      <p class="note">${type === 'act' ? 'الفريق يمثّل الكلمة دون أي صوت.' : 'الفريق يصف الكلمة دون أن ينطقها أو ينطق جزءًا منها.'}<br>الحكم: <b>${esc(judge)}</b> من ${TEAMS[1 - team].name} يمسك الجوال ويضغط «صح».</p>
+      <button class="btn xl ${T.cls}" data-k="go">ابدأ الوقت</button>`, T.color);
+    await choose(root); await count321();
+    let n = 0, skips = 3, word = draw(deck);
+    spot(T.color);
+    stageEl.innerHTML = `<div class="play" style="--c:${T.color}">${ringHTML(DUR)}
+      <div class="w"><span class="tag" style="--c:${T.color}">دور ${esc(guesser)} في التخمين</span><div class="word pop"></div></div>
+      <div class="counter n"><b>0</b><span>كلمات صحيحة</span></div>
+      <div class="a"><button class="btn xl ok" data-k="ok">صح</button><button class="btn ghost" data-k="skip">تخطّي · 3</button></div></div>`;
+    root = stageEl.firstElementChild;
+    const wEl = root.querySelector('.word'), box = root.querySelector('.w'), nEl = root.querySelector('.counter b'), skipBtn = root.querySelector('[data-k="skip"]');
+    const showWord = () => { wEl.textContent = word; wEl.classList.remove('pop'); void wEl.offsetWidth; wEl.classList.add('pop'); fit(wEl, box, 260); };
+    showWord();
+    const onClick = e => {
+      const b = e.target.closest('[data-k]'); if (!b || b.disabled || paused) return;
+      if (b.dataset.k === 'ok') { n++; nEl.textContent = n; Sfx.ok(); buzz(15); box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); const r = wEl.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, ['#3FD08A', '#FFF4E0'], 14, 300); }
+      else { skips--; Sfx.skip(); skipBtn.textContent = 'تخطّي · ' + skips; if (skips <= 0) skipBtn.disabled = true; }
+      word = draw(deck); showWord();
+    };
+    root.addEventListener('click', onClick);
+    const end = clockT + DUR; let lastSec = 99;
+    while (clockT < end) { const left = end - clockT; setRing(root, left, DUR); const s = Math.ceil(left); if (s !== lastSec) { lastSec = s; if (s <= 10) Sfx.tick(); } await frame(); }
+    root.removeEventListener('click', onClick); Sfx.buzzer(); buzz([80, 60, 80]);
+    S.guess[guesser] = (S.guess[guesser] || 0) + n;
+    const pts = n * S.mult;
+    root = scene(`<span class="eyebrow">انتهى الوقت</span><div class="who" style="--c:${T.color}">${n ? plural(n, 'كلمة واحدة', 'كلمتان', 'كلمات', 'كلمة') : 'ولا كلمة'}</div>
+      <p class="lead">${n ? `${plus(pts)} ل${T.name} بتخمين ${esc(guesser)}` : 'تتعوّض في الجولة القادمة.'}</p>
+      <button class="btn xl" data-k="go">التالي</button>`, T.color);
+    await wait(.5); addScore(team, pts);
+    await choose(root);
+  }
+  S.turn = 1 - S.turn;
+}
+
+/* ---- bomb ---- */
+const BOMB_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="bg1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6A5F8C"/><stop offset=".5" stop-color="#2A2242"/><stop offset="1" stop-color="#0B0814"/></radialGradient></defs>
+  <path d="M62 30 C66 18 72 16 78 14" fill="none" stroke="#C9A36B" stroke-width="4" stroke-linecap="round"/><rect x="50" y="24" width="18" height="12" rx="3" fill="#3B3258" transform="rotate(24 59 30)"/>
+  <circle cx="46" cy="60" r="34" fill="url(#bg1)"/><ellipse cx="34" cy="46" rx="9" ry="6" fill="#fff" opacity=".22" transform="rotate(-30 34 46)"/>
+  <g class="spark"><path d="M78 14 l5 -9 l1 8 l9 -3 l-6 7 l8 4 l-9 1 l2 9 l-6 -6 l-5 6 l1 -9 l-8 -2 l8 -3z" fill="#FFD76A"/><circle cx="79" cy="14" r="4" fill="#fff"/></g></svg>`;
+async function roundBomb() {
+  const R = ROUNDS.bomb, all = store.players.map(p => p.name);
+  for (let b = 0; b < 2; b++) {
+    const starter = all[Math.random() * all.length | 0];
+    let root = scene(`<span class="eyebrow">القنبلة ${b + 1} من 2</span><h2 class="ttl" style="color:${R.color}">الجوال هو القنبلة</h2>
+      <p class="lead">تبدأ عند <b>${esc(starter)}</b> ثم تدور بين الفريقين</p><p class="note">الفئة تظهر لحظة الإشعال. ممنوع تكرار كلمة قيلت.</p>
+      <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">أشعل الفتيل</button>`, R.color);
+    await choose(root); await count321('مرّر!');
+    const cat = draw('bomb');
+    stageEl.innerHTML = `<div class="play bombplay"><div class="heat"></div>
+      <div class="w"><span class="tag" style="--c:${R.color}">قل كلمة من هذه الفئة ثم مرّر الجوال</span><div class="word pop"></div></div><div class="t"><div class="bomb">${BOMB_SVG}</div></div></div>`;
+    root = stageEl.firstElementChild; const wEl = root.querySelector('.word'); wEl.textContent = cat; fit(wEl, root.querySelector('.w'), 220);
+    const bombEl = root.querySelector('.bomb'), heat = root.querySelector('.heat');
+    const dur = rand(22, 44), end = clockT + dur; let nextTick = clockT;
+    while (clockT < end) {
+      const f = 1 - (end - clockT) / dur;
+      if (clockT >= nextTick) { Sfx.hot(f); const gap = .62 - .5 * f * f; nextTick = clockT + gap; bombEl.style.setProperty('--beat', gap.toFixed(2) + 's'); heat.style.setProperty('--heat', (f * f * .9).toFixed(2)); }
+      await frame();
+    }
+    Sfx.boom(); buzz([200, 60, 300]);
+    const br = bombEl.getBoundingClientRect(); burst(br.left + br.width / 2, br.top + br.height / 2, ['#FFD76A', '#FF8A3D', '#E5383B', '#FFF4E0'], 90, 900);
+    root = scene(`<div class="boomtxt">بووم!</div>`, '#E5383B', 'shake'); await wait(1.5);
+    root = scene(`<h2 class="ttl">في يد مَن انفجرت؟</h2><div class="names">${store.players.map((p, i) => `<button class="btn ${TEAMS[p.team].cls}" data-k="${i}">${esc(p.name)}</button>`).join('')}</div>`, R.color);
+    const k = +(await choose(root)), victim = store.players[k], win = 1 - victim.team, pts = 2 * S.mult;
+    S.bombs[victim.name] = (S.bombs[victim.name] || 0) + 1;
+    root = scene(`<span class="eyebrow">انفجرت في يد ${esc(victim.name)}</span><div class="who" style="--c:${TEAMS[win].color}">${plus(pts)} ل${TEAMS[win].name}</div>`, TEAMS[win].color);
+    await wait(.4); addScore(win, pts); await wait(1.8);
+  }
+}
+
+/* ---- bring it ---- */
+async function roundBring() {
+  const R = ROUNDS.bring, DUR = 45;
+  for (let i = 0; i < 3; i++) {
+    let root = scene(`<span class="eyebrow">الطلب ${i + 1} من 3</span><h2 class="ttl" style="color:${R.color}">ضعوا الجوال قرب التلفزيون</h2>
+      <p class="lead">الكل جالس في مكانه؟</p><p class="note">أول فريق يحضر المطلوب ويضغط زرّه يكسب.</p>
+      <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">اكشف الطلب</button>`, R.color);
+    await choose(root); await count321('هاتوا!');
+    const item = draw('bring'); spot(R.color);
+    stageEl.innerHTML = `<div class="play" style="--c:${R.color}">${ringHTML(DUR)}
+      <div class="w"><span class="tag" style="--c:${R.color}">المطلوب</span><div class="word pop"></div></div><div class="n"></div>
+      <div class="a"><button class="btn xl t0" data-k="0">${TEAMS[0].name} أحضره</button><button class="btn xl t1" data-k="1">${TEAMS[1].name} أحضره</button></div></div>`;
+    root = stageEl.firstElementChild; const wEl = root.querySelector('.word'); wEl.textContent = item; fit(wEl, root.querySelector('.w'), 200);
+    let picked = null; const onClick = e => { const b = e.target.closest('[data-k]'); if (b && !paused) picked = +b.dataset.k; };
+    root.addEventListener('click', onClick);
+    const end = clockT + DUR; let lastSec = 99;
+    while (clockT < end && picked === null) { const left = end - clockT; setRing(root, left, DUR); const s = Math.ceil(left); if (s !== lastSec) { lastSec = s; if (s <= 10) Sfx.tick(); } await frame(); }
+    root.removeEventListener('click', onClick);
+    if (picked === null) { Sfx.buzzer(); scene(`<div class="who">انتهى الوقت</div><p class="lead">لا نقاط لأحد هذه المرة.</p>`, R.color); await wait(1.8); }
+    else { const pts = 2 * S.mult; Sfx.ok(); scene(`<span class="eyebrow">${esc(item)}</span><div class="who" style="--c:${TEAMS[picked].color}">${TEAMS[picked].name} أسرع!</div>`, TEAMS[picked].color); await wait(.4); addScore(picked, pts); await wait(1.7); }
+  }
+}
+
+/* ---- one heart ---- */
+async function roundHeart() {
+  const R = ROUNDS.heart;
+  for (let i = 0; i < 6; i++) {
+    const team = (S.turn + i) % 2, T = TEAMS[team], a = nextOf(team, 'h'); let b = nextOf(team, 'h'); if (b === a) b = nextOf(team, 'h');
+    const judge = nextOf(1 - team, 'j');
+    let root = scene(`<span class="eyebrow">دور ${T.name} · ${Math.floor(i / 2) + 1} من 3</span>
+      <div class="who" style="--c:${T.color}">${esc(a)} و ${esc(b)}</div>
+      <p class="lead">قِفا متباعدَين، بلا همس ولا إشارات</p><p class="note">الحكم: <b>${esc(judge)}</b> من ${TEAMS[1 - team].name} يمسك الجوال.</p>
+      <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">اكشف السؤال</button>`, T.color);
+    await choose(root);
+    const q = draw('heart');
+    root = scene(`<span class="tag" style="--c:${R.color}">قولا معًا عند انتهاء العدّ</span><div class="word pop" style="font-size:clamp(2.2rem,12vmin,5.5rem)">${esc(q)}</div>`, R.color);
+    await wait(1.6); await count321('الآن!'); await wait(.6);
+    root = scene(`<span class="eyebrow">${esc(q)}</span><h2 class="ttl">هل قالا الكلمة نفسها؟</h2>
+      <div class="row"><button class="btn xl ok" data-k="y">نعم، تطابق</button><button class="btn xl no" data-k="n">لا، اختلفا</button></div>`, T.color);
+    const k = await choose(root);
+    if (k === 'y') { const pts = 2 * S.mult; scene(`<div class="who" style="--c:${R.color}">قلب واحد!</div><p class="lead">${esc(a)} و ${esc(b)} على الموجة نفسها</p>`, R.color); confetti([R.color, T.color, '#FFF4E0'], 60); await wait(.4); addScore(team, pts); await wait(1.6); }
+    else { Sfx.skip(); scene(`<div class="who">كلٌّ في وادٍ</div><p class="lead">لا نقاط هذه المرة.</p>`, '#3A3158'); await wait(1.6); }
+  }
+  S.turn = 1 - S.turn;
+}
+
+/* ---- point! ---- */
+async function roundPoint() {
+  const R = ROUNDS.point;
+  for (let i = 0; i < 3; i++) {
+    const [q, medal] = draw('point');
+    let root = scene(`<span class="eyebrow">السؤال ${i + 1} من 3 · فكّروا بصمت</span><div class="word pop" style="font-size:clamp(2rem,10.5vmin,5rem)">${esc(q)}</div>
+      <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">عدّ!</button>`, R.color);
+    await choose(root); await count321('أشّروا!');
+    root = scene(`<div class="who" style="--c:${R.color}">أشّروا ولا تغيّروا!</div><p class="lead">${esc(q)}</p>`, R.color); await wait(2.4);
+    root = scene(`<h2 class="ttl">على مَن أكثر الأصابع؟</h2><div class="names">${store.players.map((p, k) => `<button class="btn ${TEAMS[p.team].cls}" data-k="${k}">${esc(p.name)}</button>`).join('')}</div>`, R.color);
+    const k = +(await choose(root)), p = store.players[k];
+    S.medals.push({ medal, name: p.name }); Sfx.roll();
+    root = scene(`<span class="eyebrow">بإجماع الأصابع</span>`, R.color); await wait(.9);
+    Sfx.medal(); buzz([30, 40, 60]); confetti(['#FFD76A', R.color, '#FFF4E0'], 70);
+    root = scene(`<span class="eyebrow">يُمنح إلى ${esc(p.name)}</span><div class="medalbig">${esc(medal)}</div><div class="who" style="--c:${TEAMS[p.team].color}">${esc(p.name)}</div>
+      <button class="btn xl" data-k="go">التالي</button>`, R.color);
+    await choose(root);
+  }
+}
+
+/* ---- scores ---- */
+async function scoreScene() {
+  const lead = S.score[0] === S.score[1] ? -1 : S.score[0] > S.score[1] ? 0 : 1, diff = Math.abs(S.score[0] - S.score[1]);
+  const root = scene(`<span class="eyebrow">النتيجة بعد ${S.ri + 1} من ${S.rounds.length} جولات</span>
+    <div class="duel">${[0, 1].map(t => `<div class="tpanel ${lead === t ? 'lead' : ''}" style="--c:${TEAMS[t].color}"><h3>${TEAMS[t].name}</h3><b>${S.score[t]}</b><small>${S.members[t].map(esc).join(' · ')}</small></div>`).join('')}</div>
+    <p class="lead">${lead < 0 ? 'تعادل! كل شيء ممكن.' : `${TEAMS[lead].name} في المقدمة بفارق ${diff}`}</p>
+    <button class="btn xl" data-k="go">الجولة التالية</button>`, lead < 0 ? '#E5383B' : TEAMS[lead].color);
+  await choose(root);
+}
+async function finalScene() {
+  paintHud('انتهت السهرة');
+  let root = scene(`<span class="eyebrow">انتهت الجولات</span><h2 style="font-size:clamp(2.2rem,11vmin,5rem)">والفائز هو...</h2>`, '#E5383B'); Sfx.roll(); await wait(1.6);
+  const win = S.score[0] === S.score[1] ? -1 : S.score[0] > S.score[1] ? 0 : 1, medals = S.medals.slice();
+  let best = null; for (const n in S.guess) if (S.guess[n] > 0 && (!best || S.guess[n] > S.guess[best])) best = n;
+  if (best) medals.push({ medal: 'نجم التخمين · ' + S.guess[best], name: best });
+  let bv = null; for (const n in S.bombs) if (!bv || S.bombs[n] > S.bombs[bv]) bv = n;
+  if (bv) medals.push({ medal: 'وسام مغناطيس القنابل', name: bv });
+  Sfx.fanfare(); buzz([40, 60, 40, 60, 120]);
+  confetti(win < 0 ? [TEAMS[0].color, TEAMS[1].color, '#FFF4E0'] : [TEAMS[win].color, '#FFD76A', '#FFF4E0'], 220);
+  hudEl.hidden = true;
+  root = scene(`<div class="final"><div class="fa"><span class="eyebrow">${win < 0 ? 'تعادل الفريقان' : 'بطل السهرة'}</span>
+    <div class="who" style="--c:${win < 0 ? '#FFD76A' : TEAMS[win].color}">${win < 0 ? 'الكل فائز الليلة' : TEAMS[win].name}</div>
+    <div class="duel">${[0, 1].map(t => `<div class="tpanel ${win === t ? 'lead' : ''}" style="--c:${TEAMS[t].color}"><h3>${TEAMS[t].name}</h3><b>${S.score[t]}</b><small>${S.members[t].map(esc).join(' · ')}</small></div>`).join('')}</div></div>
+    <div class="fb">${medals.length ? `<span class="eyebrow">أوسمة السهرة</span><div class="medals">${medals.map((m, i) => `<div class="medal" style="animation-delay:${.3 + i * .12}s"><b>${esc(m.medal)}</b><span>${esc(m.name)}</span></div>`).join('')}</div>` : ''}
+    <div class="row"><button class="btn ghost" data-k="setup">تغيير اللاعبين</button><button class="btn" data-k="again">سهرة جديدة</button></div></div></div>`, win < 0 ? '#E5383B' : TEAMS[win].color);
+  const k = await choose(root);
+  if (k === 'again') setTimeout(startGame, 0); else setTimeout(showSetup, 0);
+}
+
+/* ================= menu ================= */
+const paintSound = () => { $('#mSound').textContent = 'الصوت: ' + (Sfx.muted ? 'مكتوم' : 'يعمل'); };
+$('#menuBtn').addEventListener('click', () => { if (!S) return; Sfx.init(); Sfx.ui(); paused = true; menuEl.hidden = false; });
+$('#mResume').addEventListener('click', () => { Sfx.ui(); paused = false; menuEl.hidden = true; });
+$('#mSound').addEventListener('click', () => { Sfx.init(); Sfx.setMuted(!Sfx.muted); store.muted = Sfx.muted; save(); paintSound(); Sfx.ui(); });
+$('#mRestart').addEventListener('click', () => { menuEl.hidden = true; startGame(); });
+$('#mQuit').addEventListener('click', () => { showTitle(); });
+if (document.fullscreenEnabled) { $('#mFull').hidden = false; $('#mFull').addEventListener('click', () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); p && p.catch && p.catch(() => {}); } catch (e) {} }); }
+paintSound();
+document.addEventListener('visibilitychange', () => {
+  Sfx.suspend(document.hidden);
+  if (!document.hidden && S) { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} }
+});
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+showTitle();
+requestAnimationFrame(tickLoop);
+})();
+</script>
