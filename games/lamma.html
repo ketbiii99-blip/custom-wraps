@@ -62,7 +62,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.25;text-wrap:b
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .btn{
-  --c:var(--red);--t:var(--ink);
+  --c:var(--red);--t:var(--ink);position:relative;z-index:1;flex:none;
   display:inline-flex;align-items:center;justify-content:center;gap:.5em;
   font-family:var(--display);font-size:1.25rem;line-height:1.3;color:var(--t);
   padding:.55em 1.6em .5em;border-radius:1rem;
@@ -141,11 +141,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .between{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;align-items:center}
 
 /* wheel */
-.wheelwrap{position:relative;width:min(64vh,82vw);aspect-ratio:1;max-width:100%;flex:none}
+.wheelwrap{position:relative;width:min(56vh,74vw);aspect-ratio:1;flex:none;cursor:pointer}
 .wheelwrap canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 .5rem #2A2145,0 0 0 .62rem var(--ink),0 1.5rem 4rem -1rem #000}
 .wheelwrap .pin{position:absolute;top:-.9rem;left:50%;width:2.2rem;height:2.6rem;transform:translateX(-50%);background:var(--ink);clip-path:polygon(50% 100%,0 0,100% 0);filter:drop-shadow(0 .2rem .3rem rgba(0,0,0,.6));z-index:2}
-.wheelscene{flex-direction:row;flex-wrap:wrap;gap:1.4rem 2.4rem}
-.wheelside{display:flex;flex-direction:column;align-items:center;gap:.8rem}
+.wheelscene{flex-direction:row;flex-wrap:nowrap;gap:1.2rem 2rem;overflow:hidden}
+.wheelscene.col{flex-direction:column}
+.wheelside{display:flex;flex-direction:column;align-items:center;gap:.6rem;flex:none;max-width:46%}
+.wheelscene.col .wheelside{max-width:100%}
 
 /* round intro */
 .intro h2{font-size:clamp(2.6rem,13vmin,6rem);color:var(--c);text-shadow:0 .05em 0 color-mix(in srgb,var(--c) 45%,#000),0 0 3rem color-mix(in srgb,var(--c) 55%,transparent)}
@@ -158,7 +160,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 @media (orientation:portrait){
   .play{grid-template:"t n" auto "w w" minmax(0,1fr) "a a" auto / 1fr 1fr}
   .play .a .btn{flex:1 1 100%}
-  .wheelscene{flex-direction:column}
   .bombplay{grid-template:"t" auto "w" minmax(0,1fr) / minmax(0,1fr)}
   .bomb{width:min(30vh,62vw)}
   #hud{grid-template-columns:auto minmax(0,1fr) auto}
@@ -219,6 +220,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .medal span{font-weight:700;overflow-wrap:anywhere}
 .final{display:flex;flex-direction:column;align-items:center;gap:.9rem;width:100%}
 .fa,.fb{display:flex;flex-direction:column;align-items:center;gap:.6rem;width:100%;min-width:0}
+.fastq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.1rem 1.2rem;line-height:1.2}
+.fastq .cat{font-family:var(--display);font-size:clamp(2rem,10vmin,4.6rem)}
+.fastq .by{font-weight:700;color:var(--ink-dim);font-size:1.3rem}
+.fastq .letter{display:grid;place-items:center;width:1.55em;height:1.55em;border-radius:.32em;font-family:var(--display);font-size:clamp(3.4rem,22vmin,8rem);line-height:1;padding-bottom:.12em;color:var(--on-light);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c));box-shadow:0 .08em 0 color-mix(in srgb,var(--c) 55%,#000),0 0 3rem -.4rem var(--c)}
+.simonpre{font-family:var(--display);font-size:clamp(1.5rem,7vmin,3rem);color:#FFD76A;line-height:1.2}
+.simonpre.ghost{visibility:hidden}
+.verdict{min-height:2.2rem;font-weight:800;font-size:1.2rem}
+.verdict.good{color:var(--ok)}.verdict.bad{color:var(--no)}
+.qq{pointer-events:none;flex:none;font-family:var(--display);font-size:clamp(3rem,22vmin,8rem);line-height:1.1;color:var(--c);animation:qq 1s ease-in-out infinite}
+@keyframes qq{50%{transform:scale(1.12);opacity:.65}}
 .medalbig{font-family:var(--display);font-size:clamp(1.8rem,8vmin,3.6rem);line-height:1.3;color:#FFD76A;text-shadow:0 0 2.5rem rgba(255,200,80,.6);animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
 
 /* menu */
@@ -239,6 +250,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
   .who{font-size:clamp(1.6rem,11vh,3rem)}
   .btn.xl{font-size:1.35rem;padding:.4em 2em .35em}
   .lead{font-size:1.05rem}
+  .fastq .letter{font-size:clamp(3rem,24vh,6.5rem)}
+  .qq{font-size:clamp(2.6rem,22vh,6rem)}
   .ttl{font-size:1.6rem;line-height:1.15}
   .final{flex-direction:row;gap:1.4rem}
   .fa,.fb{flex:1}
@@ -293,15 +306,31 @@ const ROUNDS = {
   bomb:  { name: 'القنبلة',        color: '#FF8A3D', steps: ['الكل يلعب: مرّروا الجوال من يد إلى يد بين الفريقين.', 'قل كلمة من الفئة ثم مرّر الجوال بسرعة.', 'مَن تنفجر في يده يمنح الفريق الآخر نقطتين.'] },
   bring: { name: 'هاتوا!',         color: '#3FD08A', steps: ['يظهر شيء على الشاشة.', 'أول فريق يحضره ويضغط زرّه يكسب نقطتين.', 'على مهلكم: بلا تدافع ولا ركض خطِر.'] },
   heart: { name: 'قلب واحد',       color: '#FF6FA3', steps: ['لاعبان من الفريق نفسه.', 'عند انتهاء العدّ يقولان كلمة معًا دون اتفاق.', 'إن تطابقت الكلمتان كسب فريقهما نقطتين.'] },
-  point: { name: 'أشّر!',          color: '#9C8CFF', steps: ['سؤال عن العائلة يظهر على الشاشة.', 'عند انتهاء العدّ يؤشّر الجميع على شخص واحد.', 'صاحب أكثر الأصابع ينال وسامًا. جولة ضحك بلا نقاط.'] }
+  point: { name: 'أشّر!',          color: '#9C8CFF', steps: ['سؤال عن العائلة يظهر على الشاشة.', 'عند انتهاء العدّ يؤشّر الجميع على شخص واحد.', 'صاحب أكثر الأصابع ينال وسامًا. جولة ضحك بلا نقاط.'] },
+  sound: { name: 'ظهرك للتلفزيون', sub: 'هذه المرة: أصوات فقط، بلا كلمات ولا حركات', color: '#FF5A5F', steps: ['لاعب واحد يدير ظهره للتلفزيون.', 'فريقه يقلّد صوت الشيء فقط، بلا كلمات.', 'كل تخمين صحيح بنقطة · 60 ثانية لكل فريق.'] },
+  laugh: { name: 'ممنوع الضحك',    color: '#C6F24E', steps: ['لاعب من كل فريق يقف أمام الجميع بوجه جامد.', 'الفريق الآخر يحاول إضحاكه 30 ثانية بلا لمس.', 'إن صمد كسب فريقه نقطتين، وإن ضحك ذهبتا للخصم.'] },
+  fast:  { name: 'أسرع لسان',      color: '#5BB8FF', steps: ['تظهر فئة وحرف، مثل: حيوان بحرف الجيم.', 'أول مَن يصرخ بجواب صحيح يكسب نقطة لفريقه.', 'خمسة أسئلة سريعة، والكل يجيب.'] },
+  simon: { name: 'قال المذيع',     color: '#E66BE0', steps: ['الكل يقف. نفّذوا الأمر فقط إذا بدأ بعبارة «قال المذيع».', 'مَن ينفّذ أمرًا آخر يجلس. انتبهوا للفخاخ!', 'الفريق الذي يبقى منه واقفون أكثر يكسب 3 نقاط.'] },
+  time:  { name: 'عدّ الثواني',    color: '#FFD76A', steps: ['لاعب من كل فريق يعدّ الثواني في سرّه بلا ساعة.', 'يقول «ستوب» عند الرقم المطلوب، والخصم يشوّش عليه.', 'الأقرب إلى الوقت الصحيح يكسب 3 نقاط.'] },
+  line:  { name: 'الصفّ',          color: '#5EEAD4', steps: ['يظهر ترتيب مطلوب، مثل: من الأقصر إلى الأطول.', 'كل فريق يصطفّ بهذا الترتيب بأسرع ما يمكن.', 'أول فريق يصطفّ صحيحًا يكسب نقطتين.'] },
+  most:  { name: 'أكثر عدد',       color: '#FF9E80', steps: ['كل فريق يأخذ فئة و25 ثانية.', 'الفريق كله يصرخ بكلمات من الفئة والحكم يعدّ.', 'صاحب العدد الأكبر يكسب 3 نقاط.'] }
 };
-const WHEEL = ['guess', 'bomb', 'bring', 'heart', 'point'];
+const fam = t => (t === 'act' || t === 'sound') ? 'guess' : t;
+const POOL = ['bomb', 'bring', 'heart', 'point', 'laugh', 'fast', 'simon', 'time', 'line', 'most'];
+const GMODES = ['guess', 'act', 'sound'];
+const FASTCATS = ['اسم ولد', 'اسم بنت', 'حيوان', 'فاكهة أو خضار', 'شيء في البيت', 'بلد أو مدينة', 'أكلة', 'مهنة', 'شيء في المدرسة', 'شيء نلبسه'];
+const LETTERS = [['أ', 'الألف'], ['ب', 'الباء'], ['ت', 'التاء'], ['ج', 'الجيم'], ['ح', 'الحاء'], ['خ', 'الخاء'], ['د', 'الدال'], ['ر', 'الراء'], ['س', 'السين'], ['ش', 'الشين'], ['ص', 'الصاد'], ['ع', 'العين'], ['ف', 'الفاء'], ['ق', 'القاف'], ['ك', 'الكاف'], ['ل', 'اللام'], ['م', 'الميم'], ['ن', 'النون'], ['هـ', 'الهاء'], ['و', 'الواو'], ['ي', 'الياء']];
+const IMPOSTORS = ['قال الجار:', 'قال المدرّب:', 'قال الطبّاخ:', 'قالت الجدّة:', 'قال الحارس:'];
 const DECKS = {
   say: ['طائرة','مظلة','ثلاجة','نظارة','مفتاح','ساعة','مرآة','وسادة','سجادة','مكنسة','مروحة','مكيّف','تلفزيون','شاحن','سماعة','كاميرا','مصباح','شمعة','فانوس','دلّة','فنجان','إبريق','ملعقة','سكين','صحن','فرن','غسالة','مكواة','صابون','منشفة','فرشاة أسنان','مشط','عطر','بخور','خاتم','حقيبة','محفظة','حذاء','جورب','قبعة','عباءة','معطف','كرة','دراجة','قطار','سفينة','صاروخ','إشارة مرور','جسر','برج','مسجد','مدرسة','مستشفى','مطار','سوق','مطعم','ملعب','حديقة','مزرعة','خيمة','صحراء','بحر','جبل','شلال','جزيرة','قمر','نجمة','غيمة','مطر','قوس قزح','برق','ثلج','نخلة','وردة','تمر','عسل','خبز','أرز','بيض','حليب','جبن','زيتون','برتقال','موز','بطيخ','رمان','ليمون','بصل','ثوم','شوكولاتة','آيسكريم','كنافة','فلافل','شاورما','قهوة','شاي','جمل','حصان','صقر','أسد','فيل','زرافة','قرد','أرنب','سلحفاة','تمساح','دلفين','قرش','أخطبوط','نحلة','فراشة','عنكبوت','ديك','بطة','بومة','ببغاء','طبيب','معلّم','طيّار','شرطي','خبّاز','حلّاق','نجّار','صيّاد سمك','رسّام','مصوّر','عيد ميلاد','عرس','رحلة','امتحان','خريطة','كتاب','مقص','ممحاة','مسطرة','سبّورة','علم','جواز سفر','تذكرة','هدية','بالون','ألعاب نارية','طبل','عود','ميكروفون','روبوت','كنز','قلعة','تاج','سيف','مصعد','سلّم','بئر','مظلّة شمسية','أرجوحة','بطانية','مخدّة','مفكّ','مطرقة','ميزان','بوصلة','منظار','مغناطيس'],
   act: ['السباحة','كيّ الملابس','صيد السمك','قيادة السيارة','ركوب الخيل','تنظيف الأسنان','الطبخ','شرب القهوة','التقاط سيلفي','لعب كرة القدم','حارس مرمى','رفع الأثقال','الملاكمة','العزف على العود','قرع الطبل','قراءة كتاب','النوم','الاستيقاظ من النوم','غسل الصحون','كنس البيت','تسلّق الجبل','ركوب الدراجة','التزلج على الجليد','الرسم','الخياطة','حلاقة الشعر','طبيب أسنان','شرطي مرور','مصوّر','نادل في مطعم','مذيع أخبار','رائد فضاء','مهرّج','ساحر','روبوت','قرد','دجاجة','قطة','فيل','أرنب','بطريق','ثعبان','ضفدع','أسد','جمل','سلحفاة','عصفور','طفل يبكي','شخص يشعر بالبرد','شخص أكل فلفلًا حارًا','المشي على الحبل','لعب التنس','كرة السلة','البولينج','شدّ الحبل','تقشير موزة وأكلها','فتح هدية','نفخ بالون','مكالمة هاتفية','البحث عن المفاتيح','الهروب من نحلة','ركوب الأفعوانية','صبّ الشاي','عجن الخبز','قطف الثمار','حمل طفل رضيع','مشاهدة فيلم مخيف','الوقوف في طابور طويل','التسوّق','ركوب الجمل','التجديف في قارب','طيّ الملابس','ريّ الزرع','تعليق لوحة على الجدار','تصوير فيديو','المشي تحت المطر'],
   bomb: ['حيوانات','أشياء في المطبخ','دول عربية','فواكه','أشياء لونها أبيض','أسماء تبدأ بحرف الميم','أنواع السيارات','أكلات شعبية','أشياء في الحقيبة المدرسية','مهن','أشياء نجدها في البحر','رياضات وألعاب','أسماء بنات','أسماء أولاد','مدن','ألوان','أشياء في السيارة','خضروات','حلويات','أشياء دائرية','أقارب (خال، عمّة...)','طيور','أجهزة كهربائية','أشياء نلبسها','مشروبات','أشياء في غرفة النوم','أشياء تطير','حشرات','أشياء باردة','تطبيقات الجوال','شخصيات كرتونية','أعضاء جسم الإنسان','أشياء نأخذها في السفر','أشياء في السوبرماركت','أشياء لونها أحمر','كلمات تبدأ بحرف الباء','أشياء في الصحراء','أشياء في المدرسة','أشياء نراها في السماء','أشياء لها عجلات'],
   bring: ['شيء لونه أحمر','ملعقة','جورب','شيء يبدأ بحرف الميم','وسادة','شيء ناعم الملمس','كتاب','شيء دائري','مفتاح','حذاء','قلم','شيء له رائحة جميلة','كوب','لعبة','شيء أصغر من الإصبع','منديل','شيء مصنوع من الخشب','جهاز تحكّم (ريموت)','نظارة','شيء عليه كتابة بالإنجليزية','فاكهة أو خضار','شاحن جوال','شيء يلمع','شيء يُلبس على الرأس','ساعة','شيء لونه أخضر','عملة معدنية','شيء يصدر صوتًا','مشط أو فرشاة شعر','شيء مربّع الشكل','قارورة ماء','شيء لونه أصفر','شيء أطول من الذراع','ورقة بيضاء','شيء فيه سحّاب','شيء لونه أزرق','شيء يبدأ بحرف السين','منشفة','شيء مصنوع من الزجاج','شيء خفيف جدًا','حقيبة','شيء فيه أرقام','شيء يبدأ بحرف الكاف','بطانية'],
   heart: ['فاكهة صيفية','لون من ألوان قوس قزح','حيوان في حديقة الحيوان','شيء نشربه في الصباح','عاصمة عربية','حلوى رمضانية','شيء نأخذه إلى البحر','رياضة تُلعب بالكرة','نكهة آيسكريم','يوم من أيام الأسبوع','شهر من شهور السنة','شيء في المطبخ','وجبة فطور','حيوان أليف','شيء لونه أصفر','وسيلة مواصلات','طائر','خضار لونه أخضر','شيء في الحقيبة المدرسية','مشروب بارد','أكلة بالأرز','شيء نلبسه في الشتاء','حيوان يعيش في البحر','مادة دراسية','شيء نراه في السماء','رقم من 1 إلى 10','شيء دائري','فصل من فصول السنة','حشرة','غرفة في البيت','نوع من المكسّرات','شيء لونه أحمر','لعبة نلعبها في البيت','تطبيق في الجوال','شيء نجده في الصحراء','نوع من العصير','شيء في غرفة النوم','حيوان سريع','شيء حلو المذاق','دولة عربية','نوع من الخبز','شيء نستخدمه كل يوم'],
+  sound: ['قطة','كلب','بقرة','خروف','ديك','حصان','أسد','بطة','ضفدع','قرد','فيل','ذئب','نحلة','بعوضة','ثعبان','حمار','بومة','دجاجة','جمل','ماعز','غراب','حمامة','سيارة إسعاف','قطار','دراجة نارية','طائرة','سيارة سباق','طائرة مروحية','بوق سيارة','سيارة لا تشتغل','هاتف يرنّ','منبّه','جرس الباب','مطر','رعد','رياح قوية','مكنسة كهربائية','غسالة','خلاط','مثقاب','طبل','صافرة الحكم','طفل يبكي','شخص يشخر','عطسة','ضحكة شريرة','تثاؤب','أكل شيء مقرمش','الشرب بالمصاصة','ألعاب نارية','بالون ينفجر','ساعة الحائط','باب يصرّ','ماء يغلي','صنبور يقطّر','حصان يركض','طرق على الباب','الكتابة على لوحة المفاتيح','قلي البيض','زقزقة العصافير','صرصور الليل','مروحة'],
+  dare: ['قلّدوا دجاجة غاضبة','غنّوا بصوت الأوبرا','ارقصوا رقصة الروبوت','قولوا أقدم نكتة تعرفونها','اصنعوا أغرب وجه عندكم','قلّدوا مذيع نشرة الأخبار','امشوا مشية البطريق','تكلّموا بصوت طفل صغير','قلّدوا قطة تطلب الأكل','غنّوا أغنية عيد الميلاد بسرعة','ارقصوا بلا موسيقى','قلّدوا ديكًا عند الفجر','تكلّموا ببطء شديد جدًا','اضحكوا ضحكة شريرة','قلّدوا قردًا يأكل موزة','حدّقوا بصمت تام','قلّدوا معلّمًا غاضبًا','تكلّموا بلغة فضائية','قلّدوا بكاء طفل','ارقصوا رقصة الدجاجة','قلّدوا شخصًا يعطس بلا توقف','غنّوا النشيد المدرسي بصوت غليظ'],
+  simon: ['ارفعوا أيديكم','المسوا أنوفكم','صفّقوا مرتين','دوروا حول أنفسكم','المسوا رؤوسكم','اقفزوا','أغمضوا أعينكم','لوّحوا بأيديكم','قفوا على رجل واحدة','المسوا أكتافكم','ضعوا أيديكم على ركبكم','مدّوا ألسنتكم','المسوا آذانكم','ضعوا يدًا على القلب','اصنعوا وجهًا مضحكًا','قولوا «هااا»','تجمّدوا مثل التمثال','المسوا الأرض','أشيروا إلى السقف','ارفعوا اليد اليمنى','ضعوا أيديكم خلف ظهوركم','ابتسموا ابتسامة عريضة'],
+  line: ['من الأقصر إلى الأطول','حسب شهر الميلاد من يناير إلى ديسمبر','من الأصغر عمرًا إلى الأكبر','حسب الحرف الأول من الاسم بالترتيب الأبجدي','حسب مقاس الحذاء من الأصغر إلى الأكبر','حسب طول الشعر من الأقصر إلى الأطول','حسب عدد الإخوة من الأقل إلى الأكثر','حسب يوم الميلاد في الشهر من 1 إلى 31','حسب وقت الاستيقاظ اليوم من الأبكر إلى المتأخر','حسب عدد حروف الاسم من الأقل إلى الأكثر','حسب حجم الكفّ من الأصغر إلى الأكبر','حسب وقت النوم أمس من الأبكر إلى المتأخر','حسب عدد أكواب الشاي أو القهوة اليوم','حسب لون الملابس من الأفتح إلى الأغمق'],
   point: [
     ['مَن ينام أول واحد في السهرة؟','وسام النوم المبكر'],['مَن صاحب أعلى ضحكة؟','وسام الضحكة الرنّانة'],['مَن يتأخر دائمًا عند الخروج من البيت؟','وسام «دقيقة وأجهز»'],['مَن ينسى أين وضع جواله؟','وسام الجوال الضائع'],['مَن يأكل آخر قطعة دائمًا؟','وسام القطعة الأخيرة'],['مَن لا يتحمّل الخسارة في اللعب؟','وسام الروح الرياضية... تقريبًا'],['مَن يصحو قبل الجميع؟','وسام العصفور المبكر'],['مَن يحكي أطول القصص؟','وسام الحكواتي'],['مَن يلتقط أكثر الصور؟','وسام المصوّر الرسمي'],['مَن يطلب الأكل من المطاعم أكثر؟','وسام التوصيل السريع'],['مَن يبكي عند مشاهدة الأفلام؟','وسام القلب الرقيق'],['مَن يخاف من الحشرات أكثر؟','وسام الهروب السريع'],['مَن يحب الأكل الحار أكثر؟','وسام الفلفل الحار'],['مَن يقضي أطول وقت على الجوال؟','وسام الشاشة المضيئة'],['مَن يغنّي في كل مكان؟','وسام البلبل'],['مَن الأكثر ترتيبًا ونظامًا؟','وسام الترتيب'],['مَن يضيّع الطريق حتى مع الخريطة؟','وسام المستكشف التائه'],['مَن يعرف أخبار الجميع؟','وسام وكالة الأنباء'],['مَن يشرب أكثر قهوة أو شاي؟','وسام الدلّة الذهبية'],['مَن ينسى الأسماء بسرعة؟','وسام «ذكّرني باسمك»'],['مَن الأكثر حماسًا في الألعاب؟','وسام الحماس'],['مَن يشتري أشياء لا يحتاجها؟','وسام التسوّق'],['مَن يستطيع أن ينام في أي مكان؟','وسام النوم في كل مكان'],['مَن يطبخ ألذّ أكل؟','وسام الملعقة الذهبية'],['مَن يحفظ الطرق والأماكن أفضل؟','وسام البوصلة'],['مَن يضحك على نكتته قبل أن يكملها؟','وسام النكتة'],['مَن يقول «خمس دقائق» ويأخذ ساعة؟','وسام الخمس دقائق'],['مَن الأكثر كرمًا مع الضيوف؟','وسام حاتم الطائي'],['مَن يحب السفر أكثر؟','وسام الحقيبة الجاهزة'],['مَن يجيد المفاصلة في الأسواق؟','وسام المفاصلة'],['مَن يردّ على الرسائل بعد يومين؟','وسام «رأيت رسالتك الآن»'],['مَن أول واحد يجوع؟','وسام «متى الأكل؟»'],['مَن يتذكر كل المواعيد والمناسبات؟','وسام الذاكرة الحديدية'],['مَن يتحمّس للتنظيف فجأة؟','وسام المكنسة الذهبية']
   ]
@@ -372,6 +401,7 @@ const Sfx = (() => {
     buzzer() { tone(160, { type: 'sawtooth', d: .7, v: .22 }); tone(120, { type: 'square', d: .7, v: .12 }); },
     boom() { noise({ type: 'lowpass', f0: 3000, f1: 60, d: 1.3, v: .55, rev: .6 }); tone(110, { to: 28, d: 1.1, v: .6 }); tone(55, { to: 24, d: 1.4, v: .5 }); },
     point() { pluck(HIJAZ[4], 0); pluck(HIJAZ[7], .09); },
+    plus() { tone(660 + Math.random() * 240, { type: 'triangle', d: .08, v: .13 }); },
     wheel() { tone(1500, { type: 'triangle', d: .03, v: .09 }); noise({ type: 'highpass', f0: 4000, d: .02, v: .05 }); },
     land() { [0, 2, 4, 7].forEach((n, k) => pluck(HIJAZ[n], k * .09, .2)); },
     jingle() { [7, 6, 5, 4, 2, 1, 0, 4, 7].forEach((n, k) => pluck(HIJAZ[n], k * .13, .17)); },
@@ -384,7 +414,9 @@ const Sfx = (() => {
 /* ================= fx canvas ================= */
 const fx = $('#fx'), fg = fx.getContext('2d'); let FW = 1, FH = 1, fdpr = 1; const parts = [];
 function sizeFx() { const r = fx.getBoundingClientRect(); FW = Math.max(1, r.width); FH = Math.max(1, r.height); fdpr = Math.min(window.devicePixelRatio || 1, 2); fx.width = Math.round(FW * fdpr); fx.height = Math.round(FH * fdpr); }
-addEventListener('resize', sizeFx); sizeFx();
+let onResize = null;
+addEventListener('resize', () => { sizeFx(); if (onResize) onResize(); }); sizeFx();
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (onResize) onResize(); });
 function confetti(colors, n) {
   if (reduceMotion) return;
   for (let i = 0; i < (n || 160); i++) parts.push({ k: 0, x: rand(0, FW), y: rand(-FH * .7, -10), vx: rand(-50, 50), vy: rand(110, 300), rot: rand(0, 6.3), vr: rand(-7, 7), w: rand(6, 13), h: rand(9, 18), c: colors[i % colors.length], life: rand(4, 7) });
@@ -434,7 +466,7 @@ function choose(root) {
   });
 }
 function spot(c) { bgEl.style.setProperty('--spot', c || '#E5383B'); stageEl.style.setProperty('--spot', c || '#E5383B'); }
-function scene(html, color, cls) { spot(color); stageEl.innerHTML = `<div class="scene ${cls || ''}">${html}</div>`; return stageEl.firstElementChild; }
+function scene(html, color, cls) { onResize = null; spot(color); stageEl.innerHTML = `<div class="scene ${cls || ''}">${html}</div>`; return stageEl.firstElementChild; }
 function fit(el, box, max) {
   let other = 0; for (const c of box.children) if (c !== el) other += c.offsetHeight + 6;
   const bw = box.clientWidth - 8, bh = box.clientHeight - 8 - other; let fs = Math.min(max || 400, bh * .7, bw * .62);
@@ -460,9 +492,14 @@ let S = null;
 function newState() {
   const members = [[], []]; store.players.forEach(p => members[p.team].push(p.name));
   shuffle(members[0]); shuffle(members[1]);
-  const sc = shuffle(['bomb', 'bring', 'heart']); let rounds;
-  if (store.length === 'quick') rounds = shuffle(['guess', 'point', sc[0]]).concat(sc[1]);
-  else { let five; do { five = shuffle(['guess', 'bomb', 'bring', 'heart', 'point']); } while (five[4] === 'guess'); rounds = five.concat('act', shuffle(['bomb', 'bring', 'heart'])[0]); }
+  // a fresh mix every night: least-played games first, three ways to play the back-to-TV round
+  const n = store.length === 'quick' ? 5 : store.length === 'long' ? 12 : 8, plays = store.plays || (store.plays = {});
+  const others = POOL.map(t => [t, (plays[t] || 0) + Math.random() * .9]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  const g = (store.gm || 0) % 3, gs = n >= 8 ? [GMODES[g], GMODES[(g + 1) % 3]] : [GMODES[g]]; store.gm = (g + gs.length) % 3;
+  const pick = others.slice(0, n - gs.length).concat(gs); let rounds, tries = 0;
+  const bad = a => a[a.length - 1] === 'point' || a.some((t, i) => i && fam(t) === 'guess' && fam(a[i - 1]) === 'guess');
+  do { rounds = shuffle(pick.slice()); } while (++tries < 300 && bad(rounds));
+  rounds.forEach(t => { plays[fam(t)] = (plays[fam(t)] || 0) + 1; }); save();
   return { members, score: [0, 0], rounds, ri: 0, mult: 1, turn: Math.random() * 2 | 0, ptr: { g: [0, 0], j: [0, 0], h: [0, 0] }, guess: {}, bombs: {}, medals: [] };
 }
 const nextOf = (team, kind) => { const m = S.members[team]; return m[S.ptr[kind][team]++ % m.length]; };
@@ -489,7 +526,7 @@ function showTitle() {
     <div class="sadu" aria-hidden="true"></div>
     <p class="lead">لعبة السهرة التي يلعبها كل مَن في البيت معًا</p>
     <button class="btn xl" id="goSetup">يلّا نلعب</button>
-    <p class="note">من 4 إلى 12 لاعبًا · فريقان · جوال واحد أمام الجميع</p>
+    <p class="note">من 4 إلى 12 لاعبًا · فريقان · جوال واحد أمام الجميع<br>11 لعبة مختلفة، وكل سهرة بتشكيلة جديدة</p>
     <p class="note only-port">للعرض على التلفزيون: اقلب الجوال بالعرض</p>`, '#E5383B');
   root.querySelector('#goSetup').addEventListener('click', () => { Sfx.init(); Sfx.jingle(); showSetup(); });
 }
@@ -508,7 +545,7 @@ function showSetup() {
     </div>
     <div class="colB">
       <div class="between"><span style="font-weight:700">مدة السهرة</span>
-        <span class="seg" id="segLen"><button data-v="quick">سريعة</button><button data-v="full">كاملة</button></span></div>
+        <span class="seg" id="segLen"><button data-v="quick">سريعة</button><button data-v="full">كاملة</button><button data-v="long">ماراثون</button></span></div>
       <p class="note" style="max-width:none;text-align:start" id="lenNote"></p>
       <div class="between"><button class="link" id="mix" type="button">توزيع عشوائي</button><button class="link" id="back" type="button">رجوع</button></div>
       <button class="btn xl" id="start">ابدأ السهرة</button>
@@ -532,7 +569,7 @@ function showSetup() {
     root.querySelector('#start').disabled = !ok;
     root.querySelector('#setupHint').textContent = ok ? 'اضغط على الاسم لنقله إلى الفريق الآخر.' : 'أضف الأسماء: كل فريق يحتاج إلى لاعبَين على الأقل.';
     for (const b of root.querySelectorAll('#segLen button')) b.setAttribute('aria-pressed', String(b.dataset.v === store.length));
-    root.querySelector('#lenNote').textContent = store.length === 'quick' ? '4 جولات، نحو 12 دقيقة.' : '7 جولات، نحو 20 دقيقة. الجولة الأخيرة ذهبية بنقاط مضاعفة.';
+    root.querySelector('#lenNote').textContent = (store.length === 'quick' ? '5 جولات، نحو 15 دقيقة.' : store.length === 'long' ? '12 جولة، نحو 40 دقيقة.' : '8 جولات، نحو 25 دقيقة.') + ' الجولة الأخيرة ذهبية بنقاط مضاعفة.';
     root.querySelector('#nameIn').disabled = store.players.length >= 12;
   };
   root.querySelector('#addForm').addEventListener('submit', e => {
@@ -561,7 +598,13 @@ async function runGame() {
     await wheelScene(type);
     await introScene(type, last);
     paintHud(`الجولة ${S.ri + 1} من ${n} · ${ROUNDS[type].name}`);
-    if (type === 'guess' || type === 'act') await roundGuess(type);
+    if (fam(type) === 'guess') await roundGuess(type);
+    else if (type === 'laugh') await roundLaugh();
+    else if (type === 'fast') await roundFast();
+    else if (type === 'simon') await roundSimon();
+    else if (type === 'time') await roundTime();
+    else if (type === 'line') await roundLine();
+    else if (type === 'most') await roundMost();
     else if (type === 'bomb') await roundBomb();
     else if (type === 'bring') await roundBring();
     else if (type === 'heart') await roundHeart();
@@ -572,7 +615,7 @@ async function runGame() {
 }
 
 /* ---- wheel ---- */
-function paintWheel(cv) {
+function paintWheel(cv, WHEEL) {
   const s = cv.width, c = s / 2, x = cv.getContext('2d'), n = WHEEL.length, seg = Math.PI * 2 / n;
   for (let i = 0; i < n; i++) {
     const a0 = -Math.PI / 2 + i * seg, col = ROUNDS[WHEEL[i]].color;
@@ -587,12 +630,19 @@ function paintWheel(cv) {
   x.beginPath(); x.arc(c, c, c * .13, 0, 6.283); x.fillStyle = '#FFF4E0'; x.fill(); x.beginPath(); x.arc(c, c, c * .07, 0, 6.283); x.fillStyle = '#E5383B'; x.fill();
 }
 async function wheelScene(type) {
-  const idx = WHEEL.indexOf(type === 'act' ? 'guess' : type);
-  const root = scene(`<div class="wheelwrap"><div class="pin"></div><canvas width="720" height="720" aria-hidden="true"></canvas></div>
+  const f = fam(type), WHEEL = shuffle([f].concat(shuffle(['guess'].concat(POOL).filter(t => t !== f)).slice(0, 7))), idx = WHEEL.indexOf(f);
+  const root = scene(`<div class="wheelwrap" data-k="spin"><div class="pin"></div><canvas width="720" height="720" aria-hidden="true"></canvas></div>
     <div class="wheelside"><span class="eyebrow">الجولة ${S.ri + 1} من ${S.rounds.length}</span><h2 class="ttl">ما الجولة القادمة؟</h2><button class="btn xl" data-k="spin">دوّر العجلة</button></div>`, '#E5383B', 'wheelscene');
-  const cv = root.querySelector('canvas'); paintWheel(cv);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cv.isConnected) { cv.getContext('2d').clearRect(0, 0, 720, 720); paintWheel(cv); } }).catch(() => {});
-  await choose(root); root.querySelector('[data-k]').disabled = true;
+  const cv = root.querySelector('canvas'), wrap = root.querySelector('.wheelwrap'), side = root.querySelector('.wheelside'); paintWheel(cv, WHEEL);
+  // size the wheel from the space that is really there, so the spin button is always on screen
+  const size = () => {
+    const st = stageEl.getBoundingClientRect(), col = st.height > st.width * .95; root.classList.toggle('col', col);
+    const room = col ? Math.min(st.width - 28, st.height - side.offsetHeight - 52) : Math.min(st.height - 34, st.width - side.offsetWidth - 60);
+    wrap.style.width = Math.max(96, Math.floor(room)) + 'px';
+  };
+  size(); onResize = size;
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cv.isConnected) { cv.getContext('2d').clearRect(0, 0, 720, 720); paintWheel(cv, WHEEL); size(); } }).catch(() => {});
+  await choose(root); root.querySelector('button[data-k]').disabled = true;
   const seg = 360 / WHEEL.length, final = 360 * 5 + (360 - (idx * seg + seg / 2)) + rand(-seg * .32, seg * .32), dur = 4.4, t0 = clockT; let lastSeg = 0;
   while (clockT - t0 < dur) {
     const u = (clockT - t0) / dur, e = 1 - Math.pow(1 - u, 4), deg = final * e;
@@ -616,13 +666,13 @@ async function introScene(type, last) {
 
 /* ---- back to the TV: describe or act ---- */
 async function roundGuess(type) {
-  const R = ROUNDS[type], deck = type === 'act' ? 'act' : 'say', DUR = 60;
+  const R = ROUNDS[type], deck = type === 'act' ? 'act' : type === 'sound' ? 'sound' : 'say', DUR = 60;
   for (const team of [S.turn, 1 - S.turn]) {
     const T = TEAMS[team], guesser = nextOf(team, 'g'), judge = nextOf(1 - team, 'j');
     let root = scene(`<span class="eyebrow">دور ${T.name}</span>
       <div class="who" style="--c:${T.color}">${esc(guesser)}</div>
       <p class="lead">ظهرك للتلفزيون ووجهك لفريقك</p>
-      <p class="note">${type === 'act' ? 'الفريق يمثّل الكلمة دون أي صوت.' : 'الفريق يصف الكلمة دون أن ينطقها أو ينطق جزءًا منها.'}<br>الحكم: <b>${esc(judge)}</b> من ${TEAMS[1 - team].name} يمسك الجوال ويضغط «صح».</p>
+      <p class="note">${type === 'act' ? 'الفريق يمثّل الكلمة دون أي صوت.' : type === 'sound' ? 'الفريق يقلّد الصوت فقط، بلا كلمات ولا حركات.' : 'الفريق يصف الكلمة دون أن ينطقها أو ينطق جزءًا منها.'}<br>الحكم: <b>${esc(judge)}</b> من ${TEAMS[1 - team].name} يمسك الجوال ويضغط «صح».</p>
       <button class="btn xl ${T.cls}" data-k="go">ابدأ الوقت</button>`, T.color);
     await choose(root); await count321();
     let n = 0, skips = 3, word = draw(deck);
@@ -755,6 +805,162 @@ async function roundPoint() {
       <button class="btn xl" data-k="go">التالي</button>`, R.color);
     await choose(root);
   }
+}
+
+/* ---- no laughing ---- */
+async function roundLaugh() {
+  const R = ROUNDS.laugh, DUR = 30;
+  for (const team of [S.turn, 1 - S.turn]) {
+    const T = TEAMS[team], O = TEAMS[1 - team], hero = nextOf(team, 'g');
+    let root = scene(`<span class="eyebrow">دور ${T.name} في الصمود</span>
+      <div class="who" style="--c:${T.color}">${esc(hero)}</div>
+      <p class="lead">المطلوب: وجه جامد لمدة 30 ثانية</p>
+      <p class="note">${O.name}: أضحكوا <b>${esc(hero)}</b> بلا لمس. أي ضحكة أو ابتسامة تُظهر الأسنان تُحسب. الجوال مع ${O.name}.</p>
+      <button class="btn xl ${T.cls}" data-k="go">ابدأ</button>`, T.color);
+    await choose(root); await count321('هجوم!');
+    spot(R.color);
+    stageEl.innerHTML = `<div class="play" style="--c:${R.color}">${ringHTML(DUR)}
+      <div class="w"><span class="tag" style="--c:${R.color}">اقتراح للمهاجمين</span><div class="word pop"></div></div><div class="n"></div>
+      <div class="a"><button class="btn xl no" data-k="l">ضحك!</button></div></div>`;
+    root = stageEl.firstElementChild; const wEl = root.querySelector('.word'), box = root.querySelector('.w');
+    let laughed = false, nextDare = clockT; const onClick = e => { if (e.target.closest('[data-k]') && !paused) laughed = true; };
+    root.addEventListener('click', onClick);
+    const end = clockT + DUR; let lastSec = 99;
+    while (clockT < end && !laughed) {
+      if (clockT >= nextDare) { wEl.textContent = draw('dare'); wEl.classList.remove('pop'); void wEl.offsetWidth; wEl.classList.add('pop'); fit(wEl, box, 150); nextDare = clockT + 6; }
+      const left = end - clockT; setRing(root, left, DUR); const s2 = Math.ceil(left); if (s2 !== lastSec) { lastSec = s2; if (s2 <= 5) Sfx.tick(); } await frame();
+    }
+    root.removeEventListener('click', onClick);
+    const win = laughed ? 1 - team : team, pts = 2 * S.mult;
+    if (laughed) { Sfx.buzzer(); buzz([80, 60, 80]); } else { Sfx.ok(); confetti([T.color, R.color, '#FFF4E0'], 60); }
+    scene(`<span class="eyebrow">${laughed ? 'انفجرت الضحكة' : 'صمود حتى آخر ثانية'}</span><div class="who" style="--c:${TEAMS[win].color}">${plus(pts)} ل${TEAMS[win].name}</div><p class="lead">${laughed ? esc(hero) + ' لم يقاوم الضحك' : esc(hero) + ' وجه من حجر'}</p>`, TEAMS[win].color);
+    await wait(.4); addScore(win, pts); await wait(2);
+  }
+  S.turn = 1 - S.turn;
+}
+
+/* ---- fastest tongue: category + letter ---- */
+async function roundFast() {
+  const R = ROUNDS.fast, DUR = 20, used = new Set();
+  let root = scene(`<h2 class="ttl" style="color:${R.color}">الكل مستعد؟</h2><p class="lead">أول جواب صحيح بصوت عالٍ يكسب نقطة</p><p class="note">الحكم يمسك الجوال ويضغط زرّ الفريق الأسرع.</p>
+    <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">ابدأ</button>`, R.color);
+  await choose(root); await count321();
+  for (let i = 0; i < 5; i++) {
+    let cat, L, key; do { cat = FASTCATS[Math.random() * FASTCATS.length | 0]; L = LETTERS[Math.random() * LETTERS.length | 0]; key = cat + L[0]; } while (used.has(key)); used.add(key);
+    spot(R.color); onResize = null;
+    stageEl.innerHTML = `<div class="play" style="--c:${R.color}">${ringHTML(DUR)}
+      <div class="w"><span class="tag" style="--c:${R.color}">السؤال ${i + 1} من 5</span><div class="fastq"><span class="cat">${cat}</span><span class="by">بحرف ${L[1]}</span><span class="letter">${L[0]}</span></div></div><div class="n"></div>
+      <div class="a"><button class="btn xl t0" data-k="0">${TEAMS[0].name}</button><button class="btn xl t1" data-k="1">${TEAMS[1].name}</button><button class="btn ghost" data-k="x">تخطّي</button></div></div>`;
+    root = stageEl.firstElementChild; Sfx.beep(false);
+    let picked = null; const onClick = e => { const b = e.target.closest('[data-k]'); if (b && !paused) picked = b.dataset.k; };
+    root.addEventListener('click', onClick);
+    const end = clockT + DUR; let lastSec = 99;
+    while (clockT < end && picked === null) { const left = end - clockT; setRing(root, left, DUR); const s2 = Math.ceil(left); if (s2 !== lastSec) { lastSec = s2; if (s2 <= 5) Sfx.tick(); } await frame(); }
+    root.removeEventListener('click', onClick);
+    if (picked === '0' || picked === '1') { Sfx.ok(); addScore(+picked, S.mult); const box = root.querySelector('.w'); box.classList.add('flash'); await wait(1.1); }
+    else { Sfx.skip(); await wait(.5); }
+  }
+}
+
+/* ---- simon says ---- */
+async function roundSimon() {
+  const R = ROUNDS.simon;
+  let root = scene(`<h2 class="ttl" style="color:${R.color}">الكل يقف!</h2><p class="lead">نفّذوا فقط ما يبدأ بعبارة «قال المذيع»</p><p class="note">مَن يخطئ يجلس بأمانة. ضعوا الجوال حيث يراه الجميع.</p>
+    <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">ابدأ</button>`, R.color);
+  await choose(root); await count321();
+  const cmds = shuffle(DECKS.simon.slice()).slice(0, 10);
+  for (let i = 0; i < cmds.length; i++) {
+    const real = i < 2 || Math.random() < .58, fake = !real && Math.random() < .5, pre = fake ? IMPOSTORS[Math.random() * IMPOSTORS.length | 0] : 'قال المذيع:';
+    root = scene(`<span class="eyebrow">${i + 1} من ${cmds.length}</span><div class="simonpre ${real || fake ? '' : 'ghost'}">${pre}</div>
+      <div class="word pop" style="font-size:clamp(2.2rem,12vmin,5.5rem)">${cmds[i]}</div><div class="verdict"></div>`, R.color);
+    Sfx.beep(false); await wait(Math.max(2.1, 3.1 - i * .1));
+    const v = root.querySelector('.verdict'); v.textContent = real ? 'أمر صحيح: مَن لم ينفّذ يجلس' : 'فخّ! مَن نفّذ يجلس'; v.className = 'verdict ' + (real ? 'good' : 'bad');
+    real ? Sfx.ok() : Sfx.buzzer(); await wait(1.5);
+  }
+  root = scene(`<h2 class="ttl">أي فريق بقي منه واقفون أكثر؟</h2>
+    <div class="row"><button class="btn xl t0" data-k="0">${TEAMS[0].name}</button><button class="btn xl t1" data-k="1">${TEAMS[1].name}</button><button class="btn ghost" data-k="x">تعادل</button></div>`, R.color);
+  const k = await choose(root);
+  if (k === 'x') { scene(`<div class="who">تعادل</div><p class="lead">نقطة لكل فريق.</p>`, R.color); await wait(.4); addScore(0, S.mult); addScore(1, S.mult); await wait(1.6); }
+  else { const pts = 3 * S.mult; scene(`<span class="eyebrow">آخر الواقفين</span><div class="who" style="--c:${TEAMS[+k].color}">${plus(pts)} ل${TEAMS[+k].name}</div>`, TEAMS[+k].color); await wait(.4); addScore(+k, pts); await wait(1.8); }
+}
+
+/* ---- feel the seconds ---- */
+async function roundTime() {
+  const R = ROUNDS.time, target = [8, 10, 12, 15][Math.random() * 4 | 0], res = [];
+  for (const team of [S.turn, 1 - S.turn]) {
+    const T = TEAMS[team], O = TEAMS[1 - team], hero = nextOf(team, 'g');
+    let root = scene(`<span class="eyebrow">دور ${T.name}</span><div class="who" style="--c:${T.color}">${esc(hero)}</div>
+      <p class="lead">المطلوب: عدّ ${target} ثانية في السرّ ثم قول «ستوب»</p>
+      <p class="note">${O.name}: شوّشوا بالعدّ الخاطئ بصوت عالٍ. الحكم من ${O.name} يضغط الزر فور سماع «ستوب».</p>
+      <button class="btn xl ${T.cls}" data-k="go">ابدأ العدّ</button>`, T.color);
+    await choose(root); Sfx.beep(true); buzz(60);
+    const t0 = clockT;
+    root = scene(`<span class="tag" style="--c:${R.color}">الهدف: ${target} ثانية · بلا ساعة</span><div class="qq" style="--c:${R.color}">؟</div><button class="btn xl no" data-k="stop">ستوب</button>`, R.color);
+    await choose(root); const el = clockT - t0, diff = Math.abs(el - target); res.push({ team, hero, el, diff }); Sfx.buzzer();
+    root = scene(`<span class="eyebrow">توقّف عدّ ${esc(hero)} عند</span><div class="who" style="--c:${T.color}"><span dir="ltr">${el.toFixed(1)}</span> ثانية</div>
+      <p class="lead">الفرق عن الهدف: <span dir="ltr">${diff.toFixed(1)}</span> ثانية</p><button class="btn xl" data-k="go">التالي</button>`, T.color);
+    await choose(root);
+  }
+  const [a, b] = res, tie = Math.abs(a.diff - b.diff) < .05;
+  if (tie) { scene(`<div class="who">تعادل عجيب</div><p class="lead">نقطة لكل فريق.</p>`, R.color); await wait(.4); addScore(0, S.mult); addScore(1, S.mult); await wait(1.6); }
+  else {
+    const w = a.diff < b.diff ? a : b, sharp = w.diff < .5, pts = (3 + (sharp ? 1 : 0)) * S.mult;
+    scene(`<span class="eyebrow">${sharp ? 'دقّة مذهلة: نقطة إضافية' : 'الأقرب إلى الهدف'}</span><div class="who" style="--c:${TEAMS[w.team].color}">${plus(pts)} ل${TEAMS[w.team].name}</div><p class="lead">ساعة ${esc(w.hero)} الداخلية أدقّ</p>`, TEAMS[w.team].color);
+    if (sharp) confetti([TEAMS[w.team].color, R.color, '#FFF4E0'], 60);
+    await wait(.4); addScore(w.team, pts); await wait(2);
+  }
+  S.turn = 1 - S.turn;
+}
+
+/* ---- line up ---- */
+async function roundLine() {
+  const R = ROUNDS.line, DUR = 60;
+  for (let i = 0; i < 3; i++) {
+    let root = scene(`<span class="eyebrow">الترتيب ${i + 1} من 3</span><h2 class="ttl" style="color:${R.color}">كل فريق يقف في جهته</h2>
+      <p class="lead">اصطفّوا كتفًا إلى كتف بالترتيب المطلوب</p><p class="note">الفريق الذي يكتمل أولًا يصرخ «جاهزين!» ثم يتحقق الفريق الآخر من ترتيبه.</p>
+      <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">اكشف الترتيب</button>`, R.color);
+    await choose(root); await count321('اصطفّوا!');
+    const item = draw('line'), silent = Math.random() < .35; spot(R.color); onResize = null;
+    stageEl.innerHTML = `<div class="play" style="--c:${R.color}">${ringHTML(DUR)}
+      <div class="w"><span class="tag" style="--c:${silent ? '#FFD76A' : R.color}">${silent ? 'بصمت تام: ممنوع الكلام' : 'اصطفّوا'}</span><div class="word pop"></div></div><div class="n"></div>
+      <div class="a"><button class="btn xl t0" data-k="0">${TEAMS[0].name} جاهز</button><button class="btn xl t1" data-k="1">${TEAMS[1].name} جاهز</button></div></div>`;
+    root = stageEl.firstElementChild; const wEl = root.querySelector('.word'); wEl.textContent = item; fit(wEl, root.querySelector('.w'), 170);
+    let picked = null; const onClick = e => { const b = e.target.closest('[data-k]'); if (b && !paused) picked = +b.dataset.k; };
+    root.addEventListener('click', onClick);
+    const end = clockT + DUR; let lastSec = 99;
+    while (clockT < end && picked === null) { const left = end - clockT; setRing(root, left, DUR); const s2 = Math.ceil(left); if (s2 !== lastSec) { lastSec = s2; if (s2 <= 10) Sfx.tick(); } await frame(); }
+    root.removeEventListener('click', onClick);
+    if (picked === null) { Sfx.buzzer(); scene(`<div class="who">انتهى الوقت</div><p class="lead">لا نقاط لأحد هذه المرة.</p>`, R.color); await wait(1.8); }
+    else { const pts = 2 * S.mult; Sfx.ok(); scene(`<span class="eyebrow">${esc(item)}</span><div class="who" style="--c:${TEAMS[picked].color}">${TEAMS[picked].name} أسرع!</div>`, TEAMS[picked].color); await wait(.4); addScore(picked, pts); await wait(1.7); }
+  }
+}
+
+/* ---- name the most ---- */
+async function roundMost() {
+  const R = ROUNDS.most, DUR = 25, counts = [];
+  for (const team of [S.turn, 1 - S.turn]) {
+    const T = TEAMS[team], O = TEAMS[1 - team], judge = nextOf(1 - team, 'j');
+    let root = scene(`<span class="eyebrow">دور ${T.name}</span><h2 class="ttl" style="color:${T.color}">الفريق كله يصرخ معًا</h2>
+      <p class="lead">أكبر عدد من الكلمات في 25 ثانية</p><p class="note">الحكم: <b>${esc(judge)}</b> من ${O.name} يضغط الزر مرة لكل كلمة صحيحة غير مكرّرة.</p>
+      <button class="btn xl ${T.cls}" data-k="go">اكشف الفئة</button>`, T.color);
+    await choose(root); await count321();
+    const cat = draw('bomb'); let n = 0; spot(T.color); onResize = null;
+    stageEl.innerHTML = `<div class="play" style="--c:${T.color}">${ringHTML(DUR)}
+      <div class="w"><span class="tag" style="--c:${T.color}">${T.name}: اصرخوا بكلمات من</span><div class="word pop"></div></div>
+      <div class="counter n"><b>0</b><span>كلمات</span></div>
+      <div class="a"><button class="btn xl ok" data-k="p">كلمة صحيحة <span dir="ltr">+1</span></button></div></div>`;
+    root = stageEl.firstElementChild; const wEl = root.querySelector('.word'), nEl = root.querySelector('.counter b'); wEl.textContent = cat; fit(wEl, root.querySelector('.w'), 200);
+    const onClick = e => { if (e.target.closest('[data-k]') && !paused) { n++; nEl.textContent = n; Sfx.plus(); buzz(10); } };
+    root.addEventListener('click', onClick);
+    const end = clockT + DUR; let lastSec = 99;
+    while (clockT < end) { const left = end - clockT; setRing(root, left, DUR); const s2 = Math.ceil(left); if (s2 !== lastSec) { lastSec = s2; if (s2 <= 5) Sfx.tick(); } await frame(); }
+    root.removeEventListener('click', onClick); Sfx.buzzer(); buzz([80, 60, 80]); counts.push(n);
+    scene(`<span class="eyebrow">${esc(cat)}</span><div class="who" style="--c:${T.color}">${n ? plural(n, 'كلمة واحدة', 'كلمتان', 'كلمات', 'كلمة') : 'ولا كلمة'}</div><p class="lead">${T.name}</p>`, T.color); await wait(2);
+  }
+  const t0 = S.turn, t1 = 1 - S.turn;
+  if (counts[0] === counts[1]) { scene(`<div class="who">تعادل</div><p class="lead">نقطة لكل فريق.</p>`, R.color); await wait(.4); addScore(0, S.mult); addScore(1, S.mult); await wait(1.6); }
+  else { const w = counts[0] > counts[1] ? t0 : t1, pts = 3 * S.mult; scene(`<span class="eyebrow"><span dir="ltr">${Math.max(counts[0], counts[1])}</span> مقابل <span dir="ltr">${Math.min(counts[0], counts[1])}</span></span><div class="who" style="--c:${TEAMS[w].color}">${plus(pts)} ل${TEAMS[w].name}</div>`, TEAMS[w].color); await wait(.4); addScore(w, pts); await wait(1.8); }
+  S.turn = 1 - S.turn;
 }
 
 /* ---- scores ---- */
