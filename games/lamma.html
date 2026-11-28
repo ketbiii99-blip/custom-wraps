@@ -1,4 +1,4 @@
-<title>لمّة العائلة</title>
+<title>لمّة السهرة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Alexandria:wght@400;500;600;700;800&display=swap">
 <style>
@@ -230,6 +230,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .verdict.good{color:var(--ok)}.verdict.bad{color:var(--no)}
 .qq{pointer-events:none;flex:none;font-family:var(--display);font-size:clamp(3rem,22vmin,8rem);line-height:1.1;color:var(--c);animation:qq 1s ease-in-out infinite}
 @keyframes qq{50%{transform:scale(1.12);opacity:.65}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;width:min(100%,44rem)}
+.opt{border-radius:1.2rem;padding:.5rem .9rem .6rem;background:var(--panel);border:2px solid var(--c);display:flex;flex-direction:column;align-items:center}
+.opt i{font-style:normal;font-family:var(--display);font-size:1.5rem;line-height:1.25;color:var(--c)}
+.opt b{font-family:var(--display);font-weight:400;font-size:clamp(1.25rem,5.6vmin,2.5rem);line-height:1.3;text-wrap:balance}
+.vs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.2rem 1.1rem}
+.vs .who{font-size:clamp(1.6rem,7.5vmin,3.2rem)}
+.vsx{font-family:var(--display);font-size:1.5rem;color:var(--ink-dim)}
 .medalbig{font-family:var(--display);font-size:clamp(1.8rem,8vmin,3.6rem);line-height:1.3;color:#FFD76A;text-shadow:0 0 2.5rem rgba(255,200,80,.6);animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
 
 /* menu */
@@ -304,20 +311,22 @@ const ROUNDS = {
   guess: { name: 'ظهرك للتلفزيون', color: '#FF5A5F', steps: ['لاعب واحد يدير ظهره للتلفزيون.', 'فريقه يصف له الكلمة دون أن ينطقها.', 'كل كلمة صحيحة بنقطة · 60 ثانية لكل فريق.'] },
   act:   { name: 'ظهرك للتلفزيون', sub: 'هذه المرة: تمثيل صامت بلا كلام', color: '#FF5A5F', steps: ['لاعب واحد يدير ظهره للتلفزيون.', 'فريقه يمثّل له الكلمة دون أي صوت.', 'كل كلمة صحيحة بنقطة · 60 ثانية لكل فريق.'] },
   bomb:  { name: 'القنبلة',        color: '#FF8A3D', steps: ['الكل يلعب: مرّروا الجوال من يد إلى يد بين الفريقين.', 'قل كلمة من الفئة ثم مرّر الجوال بسرعة.', 'مَن تنفجر في يده يمنح الفريق الآخر نقطتين.'] },
-  bring: { name: 'هاتوا!',         color: '#3FD08A', steps: ['يظهر شيء على الشاشة.', 'أول فريق يحضره ويضغط زرّه يكسب نقطتين.', 'على مهلكم: بلا تدافع ولا ركض خطِر.'] },
   heart: { name: 'قلب واحد',       color: '#FF6FA3', steps: ['لاعبان من الفريق نفسه.', 'عند انتهاء العدّ يقولان كلمة معًا دون اتفاق.', 'إن تطابقت الكلمتان كسب فريقهما نقطتين.'] },
-  point: { name: 'أشّر!',          color: '#9C8CFF', steps: ['سؤال عن العائلة يظهر على الشاشة.', 'عند انتهاء العدّ يؤشّر الجميع على شخص واحد.', 'صاحب أكثر الأصابع ينال وسامًا. جولة ضحك بلا نقاط.'] },
+  lips:  { name: 'ظهرك للتلفزيون', sub: 'هذه المرة: قراءة الشفاه', color: '#FF5A5F', steps: ['لاعب واحد يدير ظهره للتلفزيون.', 'زميل واحد ينطق الكلمة بشفتيه فقط، بلا صوت ولا إشارات.', 'كل تخمين صحيح بنقطة · 60 ثانية لكل فريق.'] },
+  bluff: { name: 'صدق ولا كذب',    color: '#C6F24E', steps: ['لاعب يحكي قصة قصيرة عن موضوع يظهر على الشاشة.', 'القصة حقيقية أو مختلَقة، والقرار له وحده.', 'الفريق الآخر يحكم: صدق أم كذب؟ مَن يصيب يكسب نقطتين.'] },
+  rather:{ name: 'لو خيّروك',      color: '#9C8CFF', steps: ['يظهر خياران صعبان ولاعب واحد يختار في سرّه.', 'فريقه يتوقّع اختياره قبل أن يتكلم.', 'إن أصاب الفريق التوقّع كسب نقطتين.'] },
+  yesno: { name: 'بلا نعم ولا لا', color: '#3FD08A', steps: ['لاعب واحد في كرسي الاستجواب لمدة 40 ثانية.', 'الفريق الآخر يمطره بالأسئلة السريعة.', 'ممنوع عليه «نعم» و«لا» وهزّ الرأس. إن صمد كسب فريقه نقطتين.'] },
+  duel:  { name: 'مبارزة',         color: '#C8D3F5', steps: ['لاعب من كل فريق وجهًا لوجه.', 'تحدٍّ سريع يظهر على الشاشة.', 'الفائز يهدي فريقه نقطتين. ثلاث مبارزات.'] },
   sound: { name: 'ظهرك للتلفزيون', sub: 'هذه المرة: أصوات فقط، بلا كلمات ولا حركات', color: '#FF5A5F', steps: ['لاعب واحد يدير ظهره للتلفزيون.', 'فريقه يقلّد صوت الشيء فقط، بلا كلمات.', 'كل تخمين صحيح بنقطة · 60 ثانية لكل فريق.'] },
-  laugh: { name: 'ممنوع الضحك',    color: '#C6F24E', steps: ['لاعب من كل فريق يقف أمام الجميع بوجه جامد.', 'الفريق الآخر يحاول إضحاكه 30 ثانية بلا لمس.', 'إن صمد كسب فريقه نقطتين، وإن ضحك ذهبتا للخصم.'] },
   fast:  { name: 'أسرع لسان',      color: '#5BB8FF', steps: ['تظهر فئة وحرف، مثل: حيوان بحرف الجيم.', 'أول مَن يصرخ بجواب صحيح يكسب نقطة لفريقه.', 'خمسة أسئلة سريعة، والكل يجيب.'] },
   simon: { name: 'قال المذيع',     color: '#E66BE0', steps: ['الكل يقف. نفّذوا الأمر فقط إذا بدأ بعبارة «قال المذيع».', 'مَن ينفّذ أمرًا آخر يجلس. انتبهوا للفخاخ!', 'الفريق الذي يبقى منه واقفون أكثر يكسب 3 نقاط.'] },
   time:  { name: 'عدّ الثواني',    color: '#FFD76A', steps: ['لاعب من كل فريق يعدّ الثواني في سرّه بلا ساعة.', 'يقول «ستوب» عند الرقم المطلوب، والخصم يشوّش عليه.', 'الأقرب إلى الوقت الصحيح يكسب 3 نقاط.'] },
   line:  { name: 'الصفّ',          color: '#5EEAD4', steps: ['يظهر ترتيب مطلوب، مثل: من الأقصر إلى الأطول.', 'كل فريق يصطفّ بهذا الترتيب بأسرع ما يمكن.', 'أول فريق يصطفّ صحيحًا يكسب نقطتين.'] },
   most:  { name: 'أكثر عدد',       color: '#FF9E80', steps: ['كل فريق يأخذ فئة و25 ثانية.', 'الفريق كله يصرخ بكلمات من الفئة والحكم يعدّ.', 'صاحب العدد الأكبر يكسب 3 نقاط.'] }
 };
-const fam = t => (t === 'act' || t === 'sound') ? 'guess' : t;
-const POOL = ['bomb', 'bring', 'heart', 'point', 'laugh', 'fast', 'simon', 'time', 'line', 'most'];
-const GMODES = ['guess', 'act', 'sound'];
+const fam = t => (t === 'act' || t === 'sound' || t === 'lips') ? 'guess' : t;
+const POOL = ['bomb', 'heart', 'fast', 'simon', 'time', 'line', 'most', 'bluff', 'rather', 'yesno', 'duel'];
+const GMODES = ['guess', 'act', 'sound', 'lips'];
 const FASTCATS = ['اسم ولد', 'اسم بنت', 'حيوان', 'فاكهة أو خضار', 'شيء في البيت', 'بلد أو مدينة', 'أكلة', 'مهنة', 'شيء في المدرسة', 'شيء نلبسه'];
 const LETTERS = [['أ', 'الألف'], ['ب', 'الباء'], ['ت', 'التاء'], ['ج', 'الجيم'], ['ح', 'الحاء'], ['خ', 'الخاء'], ['د', 'الدال'], ['ر', 'الراء'], ['س', 'السين'], ['ش', 'الشين'], ['ص', 'الصاد'], ['ع', 'العين'], ['ف', 'الفاء'], ['ق', 'القاف'], ['ك', 'الكاف'], ['ل', 'اللام'], ['م', 'الميم'], ['ن', 'النون'], ['هـ', 'الهاء'], ['و', 'الواو'], ['ي', 'الياء']];
 const IMPOSTORS = ['قال الجار:', 'قال المدرّب:', 'قال الطبّاخ:', 'قالت الجدّة:', 'قال الحارس:'];
@@ -325,15 +334,14 @@ const DECKS = {
   say: ['طائرة','مظلة','ثلاجة','نظارة','مفتاح','ساعة','مرآة','وسادة','سجادة','مكنسة','مروحة','مكيّف','تلفزيون','شاحن','سماعة','كاميرا','مصباح','شمعة','فانوس','دلّة','فنجان','إبريق','ملعقة','سكين','صحن','فرن','غسالة','مكواة','صابون','منشفة','فرشاة أسنان','مشط','عطر','بخور','خاتم','حقيبة','محفظة','حذاء','جورب','قبعة','عباءة','معطف','كرة','دراجة','قطار','سفينة','صاروخ','إشارة مرور','جسر','برج','مسجد','مدرسة','مستشفى','مطار','سوق','مطعم','ملعب','حديقة','مزرعة','خيمة','صحراء','بحر','جبل','شلال','جزيرة','قمر','نجمة','غيمة','مطر','قوس قزح','برق','ثلج','نخلة','وردة','تمر','عسل','خبز','أرز','بيض','حليب','جبن','زيتون','برتقال','موز','بطيخ','رمان','ليمون','بصل','ثوم','شوكولاتة','آيسكريم','كنافة','فلافل','شاورما','قهوة','شاي','جمل','حصان','صقر','أسد','فيل','زرافة','قرد','أرنب','سلحفاة','تمساح','دلفين','قرش','أخطبوط','نحلة','فراشة','عنكبوت','ديك','بطة','بومة','ببغاء','طبيب','معلّم','طيّار','شرطي','خبّاز','حلّاق','نجّار','صيّاد سمك','رسّام','مصوّر','عيد ميلاد','عرس','رحلة','امتحان','خريطة','كتاب','مقص','ممحاة','مسطرة','سبّورة','علم','جواز سفر','تذكرة','هدية','بالون','ألعاب نارية','طبل','عود','ميكروفون','روبوت','كنز','قلعة','تاج','سيف','مصعد','سلّم','بئر','مظلّة شمسية','أرجوحة','بطانية','مخدّة','مفكّ','مطرقة','ميزان','بوصلة','منظار','مغناطيس'],
   act: ['السباحة','كيّ الملابس','صيد السمك','قيادة السيارة','ركوب الخيل','تنظيف الأسنان','الطبخ','شرب القهوة','التقاط سيلفي','لعب كرة القدم','حارس مرمى','رفع الأثقال','الملاكمة','العزف على العود','قرع الطبل','قراءة كتاب','النوم','الاستيقاظ من النوم','غسل الصحون','كنس البيت','تسلّق الجبل','ركوب الدراجة','التزلج على الجليد','الرسم','الخياطة','حلاقة الشعر','طبيب أسنان','شرطي مرور','مصوّر','نادل في مطعم','مذيع أخبار','رائد فضاء','مهرّج','ساحر','روبوت','قرد','دجاجة','قطة','فيل','أرنب','بطريق','ثعبان','ضفدع','أسد','جمل','سلحفاة','عصفور','طفل يبكي','شخص يشعر بالبرد','شخص أكل فلفلًا حارًا','المشي على الحبل','لعب التنس','كرة السلة','البولينج','شدّ الحبل','تقشير موزة وأكلها','فتح هدية','نفخ بالون','مكالمة هاتفية','البحث عن المفاتيح','الهروب من نحلة','ركوب الأفعوانية','صبّ الشاي','عجن الخبز','قطف الثمار','حمل طفل رضيع','مشاهدة فيلم مخيف','الوقوف في طابور طويل','التسوّق','ركوب الجمل','التجديف في قارب','طيّ الملابس','ريّ الزرع','تعليق لوحة على الجدار','تصوير فيديو','المشي تحت المطر'],
   bomb: ['حيوانات','أشياء في المطبخ','دول عربية','فواكه','أشياء لونها أبيض','أسماء تبدأ بحرف الميم','أنواع السيارات','أكلات شعبية','أشياء في الحقيبة المدرسية','مهن','أشياء نجدها في البحر','رياضات وألعاب','أسماء بنات','أسماء أولاد','مدن','ألوان','أشياء في السيارة','خضروات','حلويات','أشياء دائرية','أقارب (خال، عمّة...)','طيور','أجهزة كهربائية','أشياء نلبسها','مشروبات','أشياء في غرفة النوم','أشياء تطير','حشرات','أشياء باردة','تطبيقات الجوال','شخصيات كرتونية','أعضاء جسم الإنسان','أشياء نأخذها في السفر','أشياء في السوبرماركت','أشياء لونها أحمر','كلمات تبدأ بحرف الباء','أشياء في الصحراء','أشياء في المدرسة','أشياء نراها في السماء','أشياء لها عجلات'],
-  bring: ['شيء لونه أحمر','ملعقة','جورب','شيء يبدأ بحرف الميم','وسادة','شيء ناعم الملمس','كتاب','شيء دائري','مفتاح','حذاء','قلم','شيء له رائحة جميلة','كوب','لعبة','شيء أصغر من الإصبع','منديل','شيء مصنوع من الخشب','جهاز تحكّم (ريموت)','نظارة','شيء عليه كتابة بالإنجليزية','فاكهة أو خضار','شاحن جوال','شيء يلمع','شيء يُلبس على الرأس','ساعة','شيء لونه أخضر','عملة معدنية','شيء يصدر صوتًا','مشط أو فرشاة شعر','شيء مربّع الشكل','قارورة ماء','شيء لونه أصفر','شيء أطول من الذراع','ورقة بيضاء','شيء فيه سحّاب','شيء لونه أزرق','شيء يبدأ بحرف السين','منشفة','شيء مصنوع من الزجاج','شيء خفيف جدًا','حقيبة','شيء فيه أرقام','شيء يبدأ بحرف الكاف','بطانية'],
   heart: ['فاكهة صيفية','لون من ألوان قوس قزح','حيوان في حديقة الحيوان','شيء نشربه في الصباح','عاصمة عربية','حلوى رمضانية','شيء نأخذه إلى البحر','رياضة تُلعب بالكرة','نكهة آيسكريم','يوم من أيام الأسبوع','شهر من شهور السنة','شيء في المطبخ','وجبة فطور','حيوان أليف','شيء لونه أصفر','وسيلة مواصلات','طائر','خضار لونه أخضر','شيء في الحقيبة المدرسية','مشروب بارد','أكلة بالأرز','شيء نلبسه في الشتاء','حيوان يعيش في البحر','مادة دراسية','شيء نراه في السماء','رقم من 1 إلى 10','شيء دائري','فصل من فصول السنة','حشرة','غرفة في البيت','نوع من المكسّرات','شيء لونه أحمر','لعبة نلعبها في البيت','تطبيق في الجوال','شيء نجده في الصحراء','نوع من العصير','شيء في غرفة النوم','حيوان سريع','شيء حلو المذاق','دولة عربية','نوع من الخبز','شيء نستخدمه كل يوم'],
   sound: ['قطة','كلب','بقرة','خروف','ديك','حصان','أسد','بطة','ضفدع','قرد','فيل','ذئب','نحلة','بعوضة','ثعبان','حمار','بومة','دجاجة','جمل','ماعز','غراب','حمامة','سيارة إسعاف','قطار','دراجة نارية','طائرة','سيارة سباق','طائرة مروحية','بوق سيارة','سيارة لا تشتغل','هاتف يرنّ','منبّه','جرس الباب','مطر','رعد','رياح قوية','مكنسة كهربائية','غسالة','خلاط','مثقاب','طبل','صافرة الحكم','طفل يبكي','شخص يشخر','عطسة','ضحكة شريرة','تثاؤب','أكل شيء مقرمش','الشرب بالمصاصة','ألعاب نارية','بالون ينفجر','ساعة الحائط','باب يصرّ','ماء يغلي','صنبور يقطّر','حصان يركض','طرق على الباب','الكتابة على لوحة المفاتيح','قلي البيض','زقزقة العصافير','صرصور الليل','مروحة'],
-  dare: ['قلّدوا دجاجة غاضبة','غنّوا بصوت الأوبرا','ارقصوا رقصة الروبوت','قولوا أقدم نكتة تعرفونها','اصنعوا أغرب وجه عندكم','قلّدوا مذيع نشرة الأخبار','امشوا مشية البطريق','تكلّموا بصوت طفل صغير','قلّدوا قطة تطلب الأكل','غنّوا أغنية عيد الميلاد بسرعة','ارقصوا بلا موسيقى','قلّدوا ديكًا عند الفجر','تكلّموا ببطء شديد جدًا','اضحكوا ضحكة شريرة','قلّدوا قردًا يأكل موزة','حدّقوا بصمت تام','قلّدوا معلّمًا غاضبًا','تكلّموا بلغة فضائية','قلّدوا بكاء طفل','ارقصوا رقصة الدجاجة','قلّدوا شخصًا يعطس بلا توقف','غنّوا النشيد المدرسي بصوت غليظ'],
+  bluff: ['أغرب أكلة جرّبتها','موقف محرج في المدرسة أو العمل','أبعد مكان سافرت إليه','أغرب حلم رأيته','مرة ضعت فيها عن أهلك أو أصحابك','أسوأ هدية وصلتك','شخص مشهور قابلته','شيء كسرته وأخفيت الأمر','أغرب موهبة عندك','مرة نمت فيها في مكان غريب','أطول سهر متواصل في حياتك','مقلب عملته أو وقعت فيه','حيوان طاردك أو أخافك','أغرب شيء اشتريته من الإنترنت','مرة نسيت فيها شيئًا مهمًا جدًا','أكبر كذبة بيضاء قلتها في صغرك','موقف مضحك مع معلّم أو مدير','أول مرة طبخت فيها','مرة أخطأت فيها في اسم شخص','شيء فزت به في مسابقة','أسوأ قصة شعر حصلت عليها','مرة تأخرت فيها تأخرًا كارثيًا','شيء كان يخيفك في صغرك','أغرب مكان وجدت فيه شيئًا ضائعًا','موقف طريف في المطار أو السفر','رسالة أرسلتها إلى شخص بالخطأ','أكلة أفسدتها تمامًا','موقف لا يُنسى مع جار أو زميل','أغرب صدفة حصلت لك','أجرأ شيء فعلته في حياتك'],
+  rather: [['شهر بلا إنترنت','شهر بلا مكيّف'],['القدرة على الطيران','القدرة على الاختفاء'],['العيش في الماضي','العيش في المستقبل'],['أكل حلو فقط للأبد','أكل مالح فقط للأبد'],['قراءة الأفكار','التكلم بكل اللغات'],['إجازة على البحر','إجازة في الجبال'],['الاستيقاظ 5 الفجر كل يوم','النوم 9 المساء كل يوم'],['جوال بلا كاميرا','جوال بلا تطبيقات تواصل'],['السفر إلى الفضاء','الغوص في أعماق المحيط'],['برد قارس دائم','حر شديد دائم'],['سيارة فخمة قديمة','سيارة عادية جديدة'],['إعادة فيلم واحد للأبد','عدم مشاهدة أي فيلم مرتين'],['الوجبة نفسها كل يوم','الحرمان من وجبتك المفضلة'],['أسبوع بلا جوال','أسبوع بلا سكّر'],['الكلام همسًا دائمًا','الكلام صراخًا دائمًا'],['بيت صغير في المدينة','بيت كبير في قرية بعيدة'],['قطة','كلب'],['شاورما','برغر'],['بيتزا','مندي'],['كرة القدم','ألعاب الفيديو'],['نسيان أسماء الناس دائمًا','نسيان مكان أغراضك دائمًا'],['ذاكرة خارقة','سرعة خارقة'],['رحلة برّ','رحلة بحر'],['السهر','الاستيقاظ المبكر'],['حلويات شرقية','حلويات غربية'],['المشي ساعة يوميًا','صعود 20 طابقًا يوميًا'],['حياة بلا موسيقى','حياة بلا أفلام ومسلسلات'],['مطر كل يوم','شمس كل يوم'],['الشهرة','الثروة'],['وظيفة تحبها براتب قليل','وظيفة مملّة براتب كبير'],['التأخر 20 دقيقة دائمًا','الوصول قبل الموعد بساعة دائمًا'],['كتاب','فيلم'],['صيف','شتاء'],['قهوة','شاي'],['سفر مع الأصحاب','سفر مع الأهل'],['مطعم فخم','أكل الشارع'],['سكن في برج عالٍ','سكن في مزرعة'],['معرفة المستقبل','تغيير الماضي'],['عشاء مع لاعب مشهور','عشاء مع ممثل مشهور'],['يوم بلا كلام','يوم بلا جلوس']],
+  yesno: ['هل الجو حار اليوم؟','هل اليوم هو الجمعة؟','هل الشمس تشرق من الغرب؟','هل 2 + 2 = 4؟','هل هذا تلفزيون؟','هل نحن في الليل؟','هل البحر مالح؟','هل الفيل أصغر من النملة؟','هل انتهى الوقت؟','هل هذه اللعبة سهلة؟','هل القهوة ألذّ من الشاي؟','هل السكّر حلو؟','هل للقطة أربع أرجل؟','هل نكمل اللعب؟','أكيد؟','يعني نعم؟','يعني لا؟','هل سمعت السؤال؟','هل الثلج بارد؟','هل نحن أصحاب؟','هل فريقك سيفوز؟','هل اسمك صعب؟','هل الأسد يأكل العشب؟','هل الأرض مسطّحة؟','هل عندك جوال؟','صح؟','هل الماء يبلّل؟'],
+  duel: ['حجر ورقة مقص: الأفضل من ثلاث','مصارعة الإبهام','مسابقة التحديق: مَن يرمش أولًا يخسر','الوقوف على رجل واحدة: مَن يسقط أولًا يخسر','أسرع 20 تصفيقة','أطول «آآآه» بنفَس واحد','جملة «خيط حرير على حيط خليل» ثلاث مرات بلا خطأ: الأسرع يفوز','جملة «لوري ورا لوري» خمس مرات بلا خطأ: الأسرع يفوز','أسرع 10 قفزات في المكان','العدّ العكسي من 20 إلى 1: الأسرع بلا خطأ يفوز','مَن يسمّي 5 فواكه أسرع','حروف الاسم بالعكس: الأسرع يفوز','مَن يبقى مثل التمثال أطول','أسرع مَن يلمس شيئًا أخضر ويعود','تقليد صوت حيوان: الجمهور يختار الأفضل','أفضل رقصة في 10 ثوانٍ: الجمهور يحكم','أعلى قفزة','مَن يسمّي 5 دول أسرع','أسرع مَن يلمس الجدران الأربعة ويعود','مَن يكتب اسمه في الهواء بقدمه أجمل: الجمهور يحكم','أطول ثبات في وضعية الكرسي على الجدار','مَن يسمّي 5 أنواع سيارات أسرع'],
   simon: ['ارفعوا أيديكم','المسوا أنوفكم','صفّقوا مرتين','دوروا حول أنفسكم','المسوا رؤوسكم','اقفزوا','أغمضوا أعينكم','لوّحوا بأيديكم','قفوا على رجل واحدة','المسوا أكتافكم','ضعوا أيديكم على ركبكم','مدّوا ألسنتكم','المسوا آذانكم','ضعوا يدًا على القلب','اصنعوا وجهًا مضحكًا','قولوا «هااا»','تجمّدوا مثل التمثال','المسوا الأرض','أشيروا إلى السقف','ارفعوا اليد اليمنى','ضعوا أيديكم خلف ظهوركم','ابتسموا ابتسامة عريضة'],
   line: ['من الأقصر إلى الأطول','حسب شهر الميلاد من يناير إلى ديسمبر','من الأصغر عمرًا إلى الأكبر','حسب الحرف الأول من الاسم بالترتيب الأبجدي','حسب مقاس الحذاء من الأصغر إلى الأكبر','حسب طول الشعر من الأقصر إلى الأطول','حسب عدد الإخوة من الأقل إلى الأكثر','حسب يوم الميلاد في الشهر من 1 إلى 31','حسب وقت الاستيقاظ اليوم من الأبكر إلى المتأخر','حسب عدد حروف الاسم من الأقل إلى الأكثر','حسب حجم الكفّ من الأصغر إلى الأكبر','حسب وقت النوم أمس من الأبكر إلى المتأخر','حسب عدد أكواب الشاي أو القهوة اليوم','حسب لون الملابس من الأفتح إلى الأغمق'],
-  point: [
-    ['مَن ينام أول واحد في السهرة؟','وسام النوم المبكر'],['مَن صاحب أعلى ضحكة؟','وسام الضحكة الرنّانة'],['مَن يتأخر دائمًا عند الخروج من البيت؟','وسام «دقيقة وأجهز»'],['مَن ينسى أين وضع جواله؟','وسام الجوال الضائع'],['مَن يأكل آخر قطعة دائمًا؟','وسام القطعة الأخيرة'],['مَن لا يتحمّل الخسارة في اللعب؟','وسام الروح الرياضية... تقريبًا'],['مَن يصحو قبل الجميع؟','وسام العصفور المبكر'],['مَن يحكي أطول القصص؟','وسام الحكواتي'],['مَن يلتقط أكثر الصور؟','وسام المصوّر الرسمي'],['مَن يطلب الأكل من المطاعم أكثر؟','وسام التوصيل السريع'],['مَن يبكي عند مشاهدة الأفلام؟','وسام القلب الرقيق'],['مَن يخاف من الحشرات أكثر؟','وسام الهروب السريع'],['مَن يحب الأكل الحار أكثر؟','وسام الفلفل الحار'],['مَن يقضي أطول وقت على الجوال؟','وسام الشاشة المضيئة'],['مَن يغنّي في كل مكان؟','وسام البلبل'],['مَن الأكثر ترتيبًا ونظامًا؟','وسام الترتيب'],['مَن يضيّع الطريق حتى مع الخريطة؟','وسام المستكشف التائه'],['مَن يعرف أخبار الجميع؟','وسام وكالة الأنباء'],['مَن يشرب أكثر قهوة أو شاي؟','وسام الدلّة الذهبية'],['مَن ينسى الأسماء بسرعة؟','وسام «ذكّرني باسمك»'],['مَن الأكثر حماسًا في الألعاب؟','وسام الحماس'],['مَن يشتري أشياء لا يحتاجها؟','وسام التسوّق'],['مَن يستطيع أن ينام في أي مكان؟','وسام النوم في كل مكان'],['مَن يطبخ ألذّ أكل؟','وسام الملعقة الذهبية'],['مَن يحفظ الطرق والأماكن أفضل؟','وسام البوصلة'],['مَن يضحك على نكتته قبل أن يكملها؟','وسام النكتة'],['مَن يقول «خمس دقائق» ويأخذ ساعة؟','وسام الخمس دقائق'],['مَن الأكثر كرمًا مع الضيوف؟','وسام حاتم الطائي'],['مَن يحب السفر أكثر؟','وسام الحقيبة الجاهزة'],['مَن يجيد المفاصلة في الأسواق؟','وسام المفاصلة'],['مَن يردّ على الرسائل بعد يومين؟','وسام «رأيت رسالتك الآن»'],['مَن أول واحد يجوع؟','وسام «متى الأكل؟»'],['مَن يتذكر كل المواعيد والمناسبات؟','وسام الذاكرة الحديدية'],['مَن يتحمّس للتنظيف فجأة؟','وسام المكنسة الذهبية']
-  ]
 };
 
 /* ================= helpers ================= */
@@ -495,12 +503,12 @@ function newState() {
   // a fresh mix every night: least-played games first, three ways to play the back-to-TV round
   const n = store.length === 'quick' ? 5 : store.length === 'long' ? 12 : 8, plays = store.plays || (store.plays = {});
   const others = POOL.map(t => [t, (plays[t] || 0) + Math.random() * .9]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
-  const g = (store.gm || 0) % 3, gs = n >= 8 ? [GMODES[g], GMODES[(g + 1) % 3]] : [GMODES[g]]; store.gm = (g + gs.length) % 3;
+  const g = (store.gm || 0) % 4, gs = n >= 8 ? [GMODES[g], GMODES[(g + 1) % 4]] : [GMODES[g]]; store.gm = (g + gs.length) % 4;
   const pick = others.slice(0, n - gs.length).concat(gs); let rounds, tries = 0;
-  const bad = a => a[a.length - 1] === 'point' || a.some((t, i) => i && fam(t) === 'guess' && fam(a[i - 1]) === 'guess');
+  const bad = a => a.some((t, i) => i && fam(t) === 'guess' && fam(a[i - 1]) === 'guess');
   do { rounds = shuffle(pick.slice()); } while (++tries < 300 && bad(rounds));
   rounds.forEach(t => { plays[fam(t)] = (plays[fam(t)] || 0) + 1; }); save();
-  return { members, score: [0, 0], rounds, ri: 0, mult: 1, turn: Math.random() * 2 | 0, ptr: { g: [0, 0], j: [0, 0], h: [0, 0] }, guess: {}, bombs: {}, medals: [] };
+  return { members, score: [0, 0], rounds, ri: 0, mult: 1, turn: Math.random() * 2 | 0, ptr: { g: [0, 0], j: [0, 0], h: [0, 0] }, guess: {}, bombs: {}, duels: {}, medals: [] };
 }
 const nextOf = (team, kind) => { const m = S.members[team]; return m[S.ptr[kind][team]++ % m.length]; };
 function paintHud(label) {
@@ -516,6 +524,7 @@ function addScore(team, pts) {
 }
 const plural = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? n + ' ' + few : n + ' ' + many;
 const plus = n => `<span dir="ltr">+${n}</span>`;
+const medal = (m, name) => { if (!S.medals.some(x => x.medal === m)) S.medals.push({ medal: m, name }); };
 const teamTag = t => `<span class="tag" style="--c:${TEAMS[t].color}">${TEAMS[t].name}</span>`;
 
 /* ================= scenes ================= */
@@ -524,9 +533,9 @@ function showTitle() {
   const root = scene(`
     <div class="logo">لمّة</div>
     <div class="sadu" aria-hidden="true"></div>
-    <p class="lead">لعبة السهرة التي يلعبها كل مَن في البيت معًا</p>
+    <p class="lead">لعبة السهرة للأهل والأصحاب: الكل يلعب معًا</p>
     <button class="btn xl" id="goSetup">يلّا نلعب</button>
-    <p class="note">من 4 إلى 12 لاعبًا · فريقان · جوال واحد أمام الجميع<br>11 لعبة مختلفة، وكل سهرة بتشكيلة جديدة</p>
+    <p class="note">من 4 إلى 12 لاعبًا · فريقان · جوال واحد أمام الجميع<br>12 لعبة مختلفة، وكل سهرة بتشكيلة جديدة</p>
     <p class="note only-port">للعرض على التلفزيون: اقلب الجوال بالعرض</p>`, '#E5383B');
   root.querySelector('#goSetup').addEventListener('click', () => { Sfx.init(); Sfx.jingle(); showSetup(); });
 }
@@ -590,26 +599,17 @@ function startGame() {
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
   runGame().catch(e => { if (!(e instanceof Cancel)) throw e; });
 }
+const RUN = { bomb: () => roundBomb(), heart: () => roundHeart(), fast: () => roundFast(), simon: () => roundSimon(), time: () => roundTime(), line: () => roundLine(), most: () => roundMost(), bluff: () => roundBluff(), rather: () => roundRather(), yesno: () => roundYesNo(), duel: () => roundDuel() };
 async function runGame() {
   const n = S.rounds.length;
   for (S.ri = 0; S.ri < n; S.ri++) {
-    const type = S.rounds[S.ri], last = S.ri === n - 1; S.mult = last && type !== 'point' ? 2 : 1;
+    const type = S.rounds[S.ri], last = S.ri === n - 1; S.mult = last ? 2 : 1;
     paintHud(`الجولة ${S.ri + 1} من ${n}`);
     await wheelScene(type);
     await introScene(type, last);
     paintHud(`الجولة ${S.ri + 1} من ${n} · ${ROUNDS[type].name}`);
-    if (fam(type) === 'guess') await roundGuess(type);
-    else if (type === 'laugh') await roundLaugh();
-    else if (type === 'fast') await roundFast();
-    else if (type === 'simon') await roundSimon();
-    else if (type === 'time') await roundTime();
-    else if (type === 'line') await roundLine();
-    else if (type === 'most') await roundMost();
-    else if (type === 'bomb') await roundBomb();
-    else if (type === 'bring') await roundBring();
-    else if (type === 'heart') await roundHeart();
-    else await roundPoint();
-    if (!last && type !== 'point') await scoreScene();
+    await (fam(type) === 'guess' ? roundGuess(type) : RUN[type]());
+    if (!last) await scoreScene();
   }
   await finalScene();
 }
@@ -656,7 +656,7 @@ async function wheelScene(type) {
 async function introScene(type, last) {
   const R = ROUNDS[type];
   const root = scene(`<div class="intro" style="--c:${R.color};display:flex;flex-direction:column;align-items:center;gap:.7rem">
-    ${last && type !== 'point' ? '<span class="tag gold">الجولة الذهبية · النقاط مضاعفة</span>' : ''}
+    ${last ? '<span class="tag gold">الجولة الذهبية · النقاط مضاعفة</span>' : ''}
     <h2>${R.name}</h2>
     ${R.sub ? `<span class="tag">${R.sub}</span>` : ''}
     <div class="steps">${R.steps.map(s => `<span>${s}</span>`).join('')}</div>
@@ -666,13 +666,13 @@ async function introScene(type, last) {
 
 /* ---- back to the TV: describe or act ---- */
 async function roundGuess(type) {
-  const R = ROUNDS[type], deck = type === 'act' ? 'act' : type === 'sound' ? 'sound' : 'say', DUR = 60;
+  const R = ROUNDS[type], deck = type === 'act' ? 'act' : type === 'sound' ? 'sound' : 'say', DUR = 60;   // lips mode reuses the describing words
   for (const team of [S.turn, 1 - S.turn]) {
     const T = TEAMS[team], guesser = nextOf(team, 'g'), judge = nextOf(1 - team, 'j');
     let root = scene(`<span class="eyebrow">دور ${T.name}</span>
       <div class="who" style="--c:${T.color}">${esc(guesser)}</div>
       <p class="lead">ظهرك للتلفزيون ووجهك لفريقك</p>
-      <p class="note">${type === 'act' ? 'الفريق يمثّل الكلمة دون أي صوت.' : type === 'sound' ? 'الفريق يقلّد الصوت فقط، بلا كلمات ولا حركات.' : 'الفريق يصف الكلمة دون أن ينطقها أو ينطق جزءًا منها.'}<br>الحكم: <b>${esc(judge)}</b> من ${TEAMS[1 - team].name} يمسك الجوال ويضغط «صح».</p>
+      <p class="note">${type === 'act' ? 'الفريق يمثّل الكلمة دون أي صوت.' : type === 'sound' ? 'الفريق يقلّد الصوت فقط، بلا كلمات ولا حركات.' : type === 'lips' ? 'زميل واحد ينطق الكلمة بشفتيه فقط، بلا صوت ولا إشارات.' : 'الفريق يصف الكلمة دون أن ينطقها أو ينطق جزءًا منها.'}<br>الحكم: <b>${esc(judge)}</b> من ${TEAMS[1 - team].name} يمسك الجوال ويضغط «صح».</p>
       <button class="btn xl ${T.cls}" data-k="go">ابدأ الوقت</button>`, T.color);
     await choose(root); await count321();
     let n = 0, skips = 3, word = draw(deck);
@@ -716,12 +716,12 @@ async function roundBomb() {
   for (let b = 0; b < 2; b++) {
     const starter = all[Math.random() * all.length | 0];
     let root = scene(`<span class="eyebrow">القنبلة ${b + 1} من 2</span><h2 class="ttl" style="color:${R.color}">الجوال هو القنبلة</h2>
-      <p class="lead">تبدأ عند <b>${esc(starter)}</b> ثم تدور بين الفريقين</p><p class="note">الفئة تظهر لحظة الإشعال. ممنوع تكرار كلمة قيلت.</p>
+      <p class="lead">تبدأ عند <b>${esc(starter)}</b> ثم تدور بين الفريقين</p><p class="note">${b ? 'هذه المرة سلسلة: كل كلمة تبدأ بآخر حرف من الكلمة التي قبلها.' : 'الفئة تظهر لحظة الإشعال. ممنوع تكرار كلمة قيلت.'}</p>
       <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">أشعل الفتيل</button>`, R.color);
     await choose(root); await count321('مرّر!');
-    const cat = draw('bomb');
+    const cat = b ? draw('say') : draw('bomb');
     stageEl.innerHTML = `<div class="play bombplay"><div class="heat"></div>
-      <div class="w"><span class="tag" style="--c:${R.color}">قل كلمة من هذه الفئة ثم مرّر الجوال</span><div class="word pop"></div></div><div class="t"><div class="bomb">${BOMB_SVG}</div></div></div>`;
+      <div class="w"><span class="tag" style="--c:${R.color}">${b ? 'كلمة تبدأ بآخر حرف مما قيل قبلك، ثم مرّر. البداية:' : 'قل كلمة من هذه الفئة ثم مرّر الجوال'}</span><div class="word pop"></div></div><div class="t"><div class="bomb">${BOMB_SVG}</div></div></div>`;
     root = stageEl.firstElementChild; const wEl = root.querySelector('.word'); wEl.textContent = cat; fit(wEl, root.querySelector('.w'), 220);
     const bombEl = root.querySelector('.bomb'), heat = root.querySelector('.heat');
     const dur = rand(22, 44), end = clockT + dur; let nextTick = clockT;
@@ -738,29 +738,6 @@ async function roundBomb() {
     S.bombs[victim.name] = (S.bombs[victim.name] || 0) + 1;
     root = scene(`<span class="eyebrow">انفجرت في يد ${esc(victim.name)}</span><div class="who" style="--c:${TEAMS[win].color}">${plus(pts)} ل${TEAMS[win].name}</div>`, TEAMS[win].color);
     await wait(.4); addScore(win, pts); await wait(1.8);
-  }
-}
-
-/* ---- bring it ---- */
-async function roundBring() {
-  const R = ROUNDS.bring, DUR = 45;
-  for (let i = 0; i < 3; i++) {
-    let root = scene(`<span class="eyebrow">الطلب ${i + 1} من 3</span><h2 class="ttl" style="color:${R.color}">ضعوا الجوال قرب التلفزيون</h2>
-      <p class="lead">الكل جالس في مكانه؟</p><p class="note">أول فريق يحضر المطلوب ويضغط زرّه يكسب.</p>
-      <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">اكشف الطلب</button>`, R.color);
-    await choose(root); await count321('هاتوا!');
-    const item = draw('bring'); spot(R.color);
-    stageEl.innerHTML = `<div class="play" style="--c:${R.color}">${ringHTML(DUR)}
-      <div class="w"><span class="tag" style="--c:${R.color}">المطلوب</span><div class="word pop"></div></div><div class="n"></div>
-      <div class="a"><button class="btn xl t0" data-k="0">${TEAMS[0].name} أحضره</button><button class="btn xl t1" data-k="1">${TEAMS[1].name} أحضره</button></div></div>`;
-    root = stageEl.firstElementChild; const wEl = root.querySelector('.word'); wEl.textContent = item; fit(wEl, root.querySelector('.w'), 200);
-    let picked = null; const onClick = e => { const b = e.target.closest('[data-k]'); if (b && !paused) picked = +b.dataset.k; };
-    root.addEventListener('click', onClick);
-    const end = clockT + DUR; let lastSec = 99;
-    while (clockT < end && picked === null) { const left = end - clockT; setRing(root, left, DUR); const s = Math.ceil(left); if (s !== lastSec) { lastSec = s; if (s <= 10) Sfx.tick(); } await frame(); }
-    root.removeEventListener('click', onClick);
-    if (picked === null) { Sfx.buzzer(); scene(`<div class="who">انتهى الوقت</div><p class="lead">لا نقاط لأحد هذه المرة.</p>`, R.color); await wait(1.8); }
-    else { const pts = 2 * S.mult; Sfx.ok(); scene(`<span class="eyebrow">${esc(item)}</span><div class="who" style="--c:${TEAMS[picked].color}">${TEAMS[picked].name} أسرع!</div>`, TEAMS[picked].color); await wait(.4); addScore(picked, pts); await wait(1.7); }
   }
 }
 
@@ -781,60 +758,8 @@ async function roundHeart() {
     root = scene(`<span class="eyebrow">${esc(q)}</span><h2 class="ttl">هل قالا الكلمة نفسها؟</h2>
       <div class="row"><button class="btn xl ok" data-k="y">نعم، تطابق</button><button class="btn xl no" data-k="n">لا، اختلفا</button></div>`, T.color);
     const k = await choose(root);
-    if (k === 'y') { const pts = 2 * S.mult; scene(`<div class="who" style="--c:${R.color}">قلب واحد!</div><p class="lead">${esc(a)} و ${esc(b)} على الموجة نفسها</p>`, R.color); confetti([R.color, T.color, '#FFF4E0'], 60); await wait(.4); addScore(team, pts); await wait(1.6); }
+    if (k === 'y') { medal('وسام قلب واحد', a + ' و ' + b); const pts = 2 * S.mult; scene(`<div class="who" style="--c:${R.color}">قلب واحد!</div><p class="lead">${esc(a)} و ${esc(b)} على الموجة نفسها</p>`, R.color); confetti([R.color, T.color, '#FFF4E0'], 60); await wait(.4); addScore(team, pts); await wait(1.6); }
     else { Sfx.skip(); scene(`<div class="who">كلٌّ في وادٍ</div><p class="lead">لا نقاط هذه المرة.</p>`, '#3A3158'); await wait(1.6); }
-  }
-  S.turn = 1 - S.turn;
-}
-
-/* ---- point! ---- */
-async function roundPoint() {
-  const R = ROUNDS.point;
-  for (let i = 0; i < 3; i++) {
-    const [q, medal] = draw('point');
-    let root = scene(`<span class="eyebrow">السؤال ${i + 1} من 3 · فكّروا بصمت</span><div class="word pop" style="font-size:clamp(2rem,10.5vmin,5rem)">${esc(q)}</div>
-      <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">عدّ!</button>`, R.color);
-    await choose(root); await count321('أشّروا!');
-    root = scene(`<div class="who" style="--c:${R.color}">أشّروا ولا تغيّروا!</div><p class="lead">${esc(q)}</p>`, R.color); await wait(2.4);
-    root = scene(`<h2 class="ttl">على مَن أكثر الأصابع؟</h2><div class="names">${store.players.map((p, k) => `<button class="btn ${TEAMS[p.team].cls}" data-k="${k}">${esc(p.name)}</button>`).join('')}</div>`, R.color);
-    const k = +(await choose(root)), p = store.players[k];
-    S.medals.push({ medal, name: p.name }); Sfx.roll();
-    root = scene(`<span class="eyebrow">بإجماع الأصابع</span>`, R.color); await wait(.9);
-    Sfx.medal(); buzz([30, 40, 60]); confetti(['#FFD76A', R.color, '#FFF4E0'], 70);
-    root = scene(`<span class="eyebrow">يُمنح إلى ${esc(p.name)}</span><div class="medalbig">${esc(medal)}</div><div class="who" style="--c:${TEAMS[p.team].color}">${esc(p.name)}</div>
-      <button class="btn xl" data-k="go">التالي</button>`, R.color);
-    await choose(root);
-  }
-}
-
-/* ---- no laughing ---- */
-async function roundLaugh() {
-  const R = ROUNDS.laugh, DUR = 30;
-  for (const team of [S.turn, 1 - S.turn]) {
-    const T = TEAMS[team], O = TEAMS[1 - team], hero = nextOf(team, 'g');
-    let root = scene(`<span class="eyebrow">دور ${T.name} في الصمود</span>
-      <div class="who" style="--c:${T.color}">${esc(hero)}</div>
-      <p class="lead">المطلوب: وجه جامد لمدة 30 ثانية</p>
-      <p class="note">${O.name}: أضحكوا <b>${esc(hero)}</b> بلا لمس. أي ضحكة أو ابتسامة تُظهر الأسنان تُحسب. الجوال مع ${O.name}.</p>
-      <button class="btn xl ${T.cls}" data-k="go">ابدأ</button>`, T.color);
-    await choose(root); await count321('هجوم!');
-    spot(R.color);
-    stageEl.innerHTML = `<div class="play" style="--c:${R.color}">${ringHTML(DUR)}
-      <div class="w"><span class="tag" style="--c:${R.color}">اقتراح للمهاجمين</span><div class="word pop"></div></div><div class="n"></div>
-      <div class="a"><button class="btn xl no" data-k="l">ضحك!</button></div></div>`;
-    root = stageEl.firstElementChild; const wEl = root.querySelector('.word'), box = root.querySelector('.w');
-    let laughed = false, nextDare = clockT; const onClick = e => { if (e.target.closest('[data-k]') && !paused) laughed = true; };
-    root.addEventListener('click', onClick);
-    const end = clockT + DUR; let lastSec = 99;
-    while (clockT < end && !laughed) {
-      if (clockT >= nextDare) { wEl.textContent = draw('dare'); wEl.classList.remove('pop'); void wEl.offsetWidth; wEl.classList.add('pop'); fit(wEl, box, 150); nextDare = clockT + 6; }
-      const left = end - clockT; setRing(root, left, DUR); const s2 = Math.ceil(left); if (s2 !== lastSec) { lastSec = s2; if (s2 <= 5) Sfx.tick(); } await frame();
-    }
-    root.removeEventListener('click', onClick);
-    const win = laughed ? 1 - team : team, pts = 2 * S.mult;
-    if (laughed) { Sfx.buzzer(); buzz([80, 60, 80]); } else { Sfx.ok(); confetti([T.color, R.color, '#FFF4E0'], 60); }
-    scene(`<span class="eyebrow">${laughed ? 'انفجرت الضحكة' : 'صمود حتى آخر ثانية'}</span><div class="who" style="--c:${TEAMS[win].color}">${plus(pts)} ل${TEAMS[win].name}</div><p class="lead">${laughed ? esc(hero) + ' لم يقاوم الضحك' : esc(hero) + ' وجه من حجر'}</p>`, TEAMS[win].color);
-    await wait(.4); addScore(win, pts); await wait(2);
   }
   S.turn = 1 - S.turn;
 }
@@ -904,7 +829,7 @@ async function roundTime() {
   const [a, b] = res, tie = Math.abs(a.diff - b.diff) < .05;
   if (tie) { scene(`<div class="who">تعادل عجيب</div><p class="lead">نقطة لكل فريق.</p>`, R.color); await wait(.4); addScore(0, S.mult); addScore(1, S.mult); await wait(1.6); }
   else {
-    const w = a.diff < b.diff ? a : b, sharp = w.diff < .5, pts = (3 + (sharp ? 1 : 0)) * S.mult;
+    const w = a.diff < b.diff ? a : b, sharp = w.diff < .5, pts = (3 + (sharp ? 1 : 0)) * S.mult; if (sharp) medal('وسام الساعة الداخلية', w.hero);
     scene(`<span class="eyebrow">${sharp ? 'دقّة مذهلة: نقطة إضافية' : 'الأقرب إلى الهدف'}</span><div class="who" style="--c:${TEAMS[w.team].color}">${plus(pts)} ل${TEAMS[w.team].name}</div><p class="lead">ساعة ${esc(w.hero)} الداخلية أدقّ</p>`, TEAMS[w.team].color);
     if (sharp) confetti([TEAMS[w.team].color, R.color, '#FFF4E0'], 60);
     await wait(.4); addScore(w.team, pts); await wait(2);
@@ -963,6 +888,109 @@ async function roundMost() {
   S.turn = 1 - S.turn;
 }
 
+/* ---- truth or bluff ---- */
+async function roundBluff() {
+  const R = ROUNDS.bluff, DUR = 40;
+  for (const team of [S.turn, 1 - S.turn]) {
+    const T = TEAMS[team], O = TEAMS[1 - team], teller = nextOf(team, 'g'), topic = draw('bluff');
+    let root = scene(`<span class="eyebrow">دور ${T.name}</span><div class="who" style="--c:${T.color}">${esc(teller)}</div>
+      <p class="lead">الموضوع: ${topic}</p>
+      <p class="note">المطلوب قصة قصيرة، حقيقية أو مختلَقة. القرار سرّي حتى النهاية، و${O.name} يراقب كل تفصيلة.</p>
+      <button class="btn xl ${T.cls}" data-k="go">ابدأ الحكاية</button>`, T.color);
+    await choose(root); spot(R.color); onResize = null; Sfx.beep(false);
+    stageEl.innerHTML = `<div class="play" style="--c:${R.color}">${ringHTML(DUR)}
+      <div class="w"><span class="tag" style="--c:${R.color}">حكاية ${esc(teller)}</span><div class="word pop"></div></div><div class="n"></div>
+      <div class="a"><button class="btn xl" data-k="e">انتهت الحكاية</button></div></div>`;
+    root = stageEl.firstElementChild; const wEl = root.querySelector('.word'); wEl.textContent = topic; fit(wEl, root.querySelector('.w'), 150);
+    let stop = false; const onClick = e => { if (e.target.closest('[data-k]') && !paused) stop = true; };
+    root.addEventListener('click', onClick);
+    const end = clockT + DUR; let lastSec = 99;
+    while (clockT < end && !stop) { const left = end - clockT; setRing(root, left, DUR); const s2 = Math.ceil(left); if (s2 !== lastSec) { lastSec = s2; if (s2 <= 5) Sfx.tick(); } await frame(); }
+    root.removeEventListener('click', onClick); Sfx.beep(true);
+    root = scene(`<span class="eyebrow">${topic}</span><h2 class="ttl">${O.name}: ما حكمكم على القصة؟</h2>
+      <div class="row"><button class="btn xl ok" data-k="t">صدق</button><button class="btn xl no" data-k="f">كذب</button></div>`, O.color);
+    const g = await choose(root); Sfx.roll();
+    root = scene(`<span class="eyebrow">لحظة الحقيقة عند</span><div class="who" style="--c:${T.color}">${esc(teller)}</div><h2 class="ttl">هل كانت القصة حقيقية؟</h2>
+      <div class="row"><button class="btn xl ok" data-k="t">حقيقية</button><button class="btn xl no" data-k="f">مختلَقة</button></div>`, T.color);
+    const truth = await choose(root), caught = g === truth, win = caught ? 1 - team : team, pts = 2 * S.mult;
+    if (!caught) { medal('وسام الحكواتي المحترف', teller); confetti([T.color, R.color, '#FFF4E0'], 60); }
+    scene(`<span class="eyebrow">${caught ? O.name + ' كشف الحقيقة' : 'خدعة ناجحة من ' + esc(teller)}</span><div class="who" style="--c:${TEAMS[win].color}">${plus(pts)} ل${TEAMS[win].name}</div><p class="lead">القصة كانت ${truth === 't' ? 'حقيقية' : 'مختلَقة'}</p>`, TEAMS[win].color);
+    await wait(.4); addScore(win, pts); await wait(2.2);
+  }
+  S.turn = 1 - S.turn;
+}
+
+/* ---- would you rather: the team predicts ---- */
+async function roundRather() {
+  const R = ROUNDS.rather, CA = '#FF6FA3', CB = '#9C8CFF';
+  for (let i = 0; i < 4; i++) {
+    const team = (S.turn + i) % 2, T = TEAMS[team], who = nextOf(team, 'h'), [A, B] = draw('rather');
+    let root = scene(`<span class="eyebrow">دور ${T.name} · ${Math.floor(i / 2) + 1} من 2</span><div class="who" style="--c:${T.color}">${esc(who)}</div>
+      <p class="lead">اختيار في السرّ، بلا كلام ولا تلميح</p><p class="note">${T.name} يتوقّع الاختيار أولًا، ثم نسمع الجواب الحقيقي.</p>
+      <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">اكشف الخيارين</button>`, T.color);
+    await choose(root);
+    const cards = `<div class="opts"><div class="opt" style="--c:${CA}"><i>أ</i><b>${A}</b></div><div class="opt" style="--c:${CB}"><i>ب</i><b>${B}</b></div></div>`;
+    root = scene(`${cards}<h2 class="ttl">${T.name}: ما توقّعكم لاختيار ${esc(who)}؟</h2>
+      <div class="row"><button class="btn xl" data-k="a" style="--c:${CA};--t:var(--on-light)">نتوقّع أ</button><button class="btn xl" data-k="b" style="--c:${CB};--t:var(--on-light)">نتوقّع ب</button></div>`, R.color);
+    const g = await choose(root); await count321('الجواب!');
+    root = scene(`<span class="eyebrow">توقّع الفريق: ${g === 'a' ? 'أ' : 'ب'}</span>${cards}<h2 class="ttl">ما الاختيار الحقيقي عند ${esc(who)}؟</h2>
+      <div class="row"><button class="btn xl" data-k="a" style="--c:${CA};--t:var(--on-light)">أ</button><button class="btn xl" data-k="b" style="--c:${CB};--t:var(--on-light)">ب</button></div>`, T.color);
+    const real = await choose(root);
+    if (real === g) { const pts = 2 * S.mult; Sfx.ok(); scene(`<span class="eyebrow">توقّع في محلّه</span><div class="who" style="--c:${T.color}">${plus(pts)} ل${T.name}</div><p class="lead">${T.name} يعرف ${esc(who)} جيدًا</p>`, T.color); await wait(.4); addScore(team, pts); await wait(1.8); }
+    else { Sfx.skip(); scene(`<div class="who">مفاجأة!</div><p class="lead">اختيار لم يتوقّعه أحد. لا نقاط هذه المرة.</p>`, '#3A3158'); await wait(1.8); }
+  }
+  S.turn = 1 - S.turn;
+}
+
+/* ---- no yes, no no ---- */
+async function roundYesNo() {
+  const R = ROUNDS.yesno, DUR = 40;
+  for (const team of [S.turn, 1 - S.turn]) {
+    const T = TEAMS[team], O = TEAMS[1 - team], hero = nextOf(team, 'g');
+    let root = scene(`<span class="eyebrow">دور ${T.name} في كرسي الاستجواب</span><div class="who" style="--c:${T.color}">${esc(hero)}</div>
+      <p class="lead">40 ثانية بلا «نعم» ولا «لا» ولا هزّ رأس</p>
+      <p class="note">${O.name}: أمطروا <b>${esc(hero)}</b> بالأسئلة السريعة. «إي» و«أيوه» و«لأ» كلها ممنوعة. الجوال مع ${O.name}.</p>
+      <button class="btn xl ${T.cls}" data-k="go">ابدأ الاستجواب</button>`, T.color);
+    await choose(root); await count321('اسألوا!');
+    spot(R.color); onResize = null;
+    stageEl.innerHTML = `<div class="play" style="--c:${R.color}">${ringHTML(DUR)}
+      <div class="w"><span class="tag" style="--c:${R.color}">أفكار للأسئلة</span><div class="word pop"></div></div><div class="n"></div>
+      <div class="a"><button class="btn xl no" data-k="l">وقعت الكلمة!</button></div></div>`;
+    root = stageEl.firstElementChild; const wEl = root.querySelector('.word'), box = root.querySelector('.w');
+    let fell = false, nextQ = clockT; const onClick = e => { if (e.target.closest('[data-k]') && !paused) fell = true; };
+    root.addEventListener('click', onClick);
+    const end = clockT + DUR; let lastSec = 99;
+    while (clockT < end && !fell) {
+      if (clockT >= nextQ) { wEl.textContent = draw('yesno'); wEl.classList.remove('pop'); void wEl.offsetWidth; wEl.classList.add('pop'); fit(wEl, box, 150); nextQ = clockT + 4.5; }
+      const left = end - clockT; setRing(root, left, DUR); const s2 = Math.ceil(left); if (s2 !== lastSec) { lastSec = s2; if (s2 <= 5) Sfx.tick(); } await frame();
+    }
+    root.removeEventListener('click', onClick);
+    const win = fell ? 1 - team : team, pts = 2 * S.mult;
+    if (fell) { Sfx.buzzer(); buzz([80, 60, 80]); } else { Sfx.ok(); medal('وسام اللسان الحذر', hero); confetti([T.color, R.color, '#FFF4E0'], 60); }
+    scene(`<span class="eyebrow">${fell ? 'وقعت الكلمة الممنوعة' : 'صمود حتى آخر ثانية'}</span><div class="who" style="--c:${TEAMS[win].color}">${plus(pts)} ل${TEAMS[win].name}</div><p class="lead">${esc(hero)}</p>`, TEAMS[win].color);
+    await wait(.4); addScore(win, pts); await wait(2);
+  }
+  S.turn = 1 - S.turn;
+}
+
+/* ---- duel ---- */
+async function roundDuel() {
+  const R = ROUNDS.duel;
+  for (let i = 0; i < 3; i++) {
+    const a = nextOf(0, 'h'), b = nextOf(1, 'h');
+    const vs = `<div class="vs"><span class="who" style="--c:${TEAMS[0].color}">${esc(a)}</span><span class="vsx">ضد</span><span class="who" style="--c:${TEAMS[1].color}">${esc(b)}</span></div>`;
+    let root = scene(`<span class="eyebrow">المبارزة ${i + 1} من 3</span>${vs}<p class="lead">وجهًا لوجه أمام الجميع</p>
+      <button class="btn xl" data-k="go" style="--c:${R.color};--t:var(--on-light)">اكشف التحدّي</button>`, R.color);
+    await choose(root); await count321('مبارزة!');
+    const ch = draw('duel');
+    root = scene(`${vs}<div class="word pop" style="font-size:clamp(1.5rem,7.5vmin,3.4rem)">${ch}</div>
+      <div class="row"><button class="btn xl t0" data-k="0">فوز ${esc(a)}</button><button class="btn xl t1" data-k="1">فوز ${esc(b)}</button><button class="btn ghost" data-k="x">تعادل</button></div>`, R.color);
+    const k = await choose(root);
+    if (k === 'x') { Sfx.skip(); scene(`<div class="who">تعادل</div><p class="lead">لا نقاط في هذه المبارزة.</p>`, R.color); await wait(1.5); }
+    else { const t = +k, name = t ? b : a, pts = 2 * S.mult; S.duels[name] = (S.duels[name] || 0) + 1; Sfx.ok(); scene(`<span class="eyebrow">${ch}</span><div class="who" style="--c:${TEAMS[t].color}">${esc(name)}</div><p class="lead">${plus(pts)} ل${TEAMS[t].name}</p>`, TEAMS[t].color); await wait(.4); addScore(t, pts); await wait(1.8); }
+  }
+}
+
 /* ---- scores ---- */
 async function scoreScene() {
   const lead = S.score[0] === S.score[1] ? -1 : S.score[0] > S.score[1] ? 0 : 1, diff = Math.abs(S.score[0] - S.score[1]);
@@ -980,6 +1008,8 @@ async function finalScene() {
   if (best) medals.push({ medal: 'نجم التخمين · ' + S.guess[best], name: best });
   let bv = null; for (const n in S.bombs) if (!bv || S.bombs[n] > S.bombs[bv]) bv = n;
   if (bv) medals.push({ medal: 'وسام مغناطيس القنابل', name: bv });
+  let bd = null; for (const n in S.duels) if (!bd || S.duels[n] > S.duels[bd]) bd = n;
+  if (bd) medals.push({ medal: 'بطل المبارزات', name: bd });
   Sfx.fanfare(); buzz([40, 60, 40, 60, 120]);
   confetti(win < 0 ? [TEAMS[0].color, TEAMS[1].color, '#FFF4E0'] : [TEAMS[win].color, '#FFD76A', '#FFF4E0'], 220);
   hudEl.hidden = true;
